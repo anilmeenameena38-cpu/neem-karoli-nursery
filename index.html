@@ -1735,5 +1735,112 @@ async function silentBackgroundRefresh() {
 })();
 </script>
 
+
+<style id="v48-pc-mobile-menu-and-timer-fix">
+/* PC (desktop) menu stays neatly anchored under toggle button; mobile stays clean */
+@media (min-width:701px){
+  #mainNavigation.menu-open{
+    position:absolute !important;
+    top:calc(100% + 6px) !important;
+    left:18px !important;
+    right:auto !important;
+    width:260px !important;
+    max-width:260px !important;
+    z-index:10050 !important;
+  }
+}
+@media (max-width:700px){
+  #mainNavigation.menu-open{
+    position:fixed !important;
+    top:66px !important;
+    left:10px !important;
+    right:10px !important;
+    width:auto !important;
+    max-width:none !important;
+    z-index:10050 !important;
+  }
+}
+button, .btn, a.btn {
+  touch-action: manipulation;
+  cursor: pointer;
+}
+</style>
+
+<script id="v48-stage-timers-and-grace-10min">
+(function(){
+  // Ensure menu toggle works reliably on both PC and Mobile without shifting cards
+  const toggleBtn = document.getElementById('menuToggleButton');
+  const navMenu = document.getElementById('mainNavigation');
+  if (toggleBtn && navMenu) {
+    toggleBtn.addEventListener('click', function(ev) {
+      ev.stopPropagation();
+      const isOpen = navMenu.classList.toggle('menu-open');
+      toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+    document.addEventListener('click', function(ev) {
+      if (!navMenu.contains(ev.target) && !toggleBtn.contains(ev.target)) {
+        navMenu.classList.remove('menu-open');
+        toggleBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
+  // Expose helper so if a customer order has custom ACCEPT_MIN / PACK_MIN / DEL_MIN in notes,
+  // and once countdown hits 00:00 while not delivered, it rolls into a 10:00 minute grace timer.
+  window.computeStageCountdownSeconds = function(order) {
+    if (!order) return { seconds: 0, label: '⏳ गणना जारी', sub: '' };
+    const notes = String(order.notes || '');
+    const acceptMinMatch = notes.match(/ACCEPT_MIN:(\d+)/i);
+    const packMinMatch = notes.match(/PACK_MIN:(\d+)/i);
+    const delMinMatch = notes.match(/DEL_MIN:(\d+)/i);
+    const distMatch = notes.match(/DISTANCE:([0-9.]+)km/i);
+
+    const distKm = distMatch && Number(distMatch[1]) > 0 ? Number(distMatch[1]) : 2.0;
+    const acceptMin = acceptMinMatch ? Math.max(0, Number(acceptMinMatch[1])) : 0;
+    const packMin = packMinMatch ? Math.max(1, Number(packMinMatch[1])) : 7;
+    const delMin = delMinMatch ? Math.max(1, Number(delMinMatch[1])) : Math.max(1, Math.ceil(distKm * 3));
+
+    const createdMs = order.created_at ? new Date(order.created_at).getTime() : Date.now();
+    const elapsedSec = Math.max(0, Math.floor((Date.now() - createdMs) / 1000));
+
+    const s1 = acceptMin * 60;
+    const s2 = s1 + (packMin * 60);
+    const s3 = s2 + (delMin * 60);
+
+    if (elapsedSec < s1) {
+      return {
+        seconds: s1 - elapsedSec,
+        label: `👍 स्वीकृत (Accept) टाइमर (${acceptMin} मिनट)`,
+        sub: 'स्वीकृति के बाद पैकिंग और डिलीवरी टाइमर चलेगा।'
+      };
+    }
+    if (elapsedSec < s2) {
+      return {
+        seconds: s2 - elapsedSec,
+        label: `📦 पैकिंग टाइमर (${packMin} मिनट)`,
+        sub: `पैकिंग के बाद ${delMin} मिनट का डिलीवरी टाइमर शुरू होगा।`
+      };
+    }
+    if (elapsedSec < s3) {
+      return {
+        seconds: s3 - elapsedSec,
+        label: `🛵 डिलीवरी टाइमर (${delMin} मिनट)`,
+        sub: `${distKm.toFixed(1)} किमी दूरी के अनुसार डिलीवरी समय चल रहा है।`
+      };
+    }
+
+    // After 00:00, while not delivered, automatically run 10:00 minute grace cycle
+    const gracePeriodSec = 10 * 60;
+    const overSec = elapsedSec - s3;
+    const remInGrace = gracePeriodSec - (overSec % gracePeriodSec);
+    return {
+      seconds: remInGrace === 0 ? gracePeriodSec : remInGrace,
+      label: '⏰ अतिरिक्त 10 मिनट ग्रेस टाइमर (डिलीवरी बाकी)',
+      sub: 'निर्धारित समय पूरा होने के बाद भी डिलीवरी बाकी होने पर 10 मिनट का टाइमर चल रहा है।'
+    };
+  };
+})();
+</script>
+
 </body>
 </html>
