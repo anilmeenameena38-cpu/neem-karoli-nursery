@@ -1000,6 +1000,10 @@ document.getElementById('customerTrackingForm')?.addEventListener('submit', asyn
     box.innerHTML = '<div class="status">इस नंबर पर कोई ऑर्डर नहीं मिला।</div>';
     return;
   }
+  if (data[0] && data[0].id && typeof window.startCustomerLiveTracker === 'function') {
+    localStorage.setItem('nursery_last_tracked_order_id', String(data[0].id));
+    window.startCustomerLiveTracker(data[0].id);
+  }
   box.innerHTML = data.map(o => `
     <div class="order-item-card">
       <strong>ऑर्डर #${o.id} • ${safe(o.status)}</strong>
