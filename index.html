@@ -1454,10 +1454,23 @@ async function silentBackgroundRefresh() {
     if (isCancel) {
       bannerMsg = '❌ आपका ऑर्डर रद्द कर दिया गया है।';
       voiceMsg = 'आपका ऑर्डर रद्द कर दिया गया है।';
+      localStorage.removeItem('nursery_last_tracked_order_id');
+      if (trackerPollTimer) clearInterval(trackerPollTimer);
+      if (countdownTickTimer) clearInterval(countdownTickTimer);
+      const timerBox = document.getElementById('livePackingDeliveryTimerBox');
+      if (timerBox) timerBox.style.display = 'none';
+      alert('❌ आपका ऑर्डर #' + orderId + ' रद्द कर दिया गया है।');
+      setTimeout(() => { trackerCard.style.display = 'none'; }, 2500);
     } else if (isDel) {
       [p1, p2, p3, p4].forEach(p => p?.classList.add('done'));
       bannerMsg = '🚚 आपका ऑर्डर डिलीवर हो गया है! धन्यवाद।';
       voiceMsg = 'बधाई हो, आपका ऑर्डर डिलीवर हो गया है। नीम करोली नर्सरी से जुड़ने के लिए धन्यवाद।';
+      localStorage.removeItem('nursery_last_tracked_order_id');
+      if (trackerPollTimer) clearInterval(trackerPollTimer);
+      if (countdownTickTimer) clearInterval(countdownTickTimer);
+      const timerBox = document.getElementById('livePackingDeliveryTimerBox');
+      if (timerBox) timerBox.style.display = 'none';
+      setTimeout(() => { trackerCard.style.display = 'none'; }, 2000);
     } else if (isConf) {
       [p1, p2, p3].forEach(p => p?.classList.add('done'));
       bannerMsg = '✅ आपका भुगतान कन्फर्म हो गया है और ऑर्डर तैयार किया जा रहा है।';
@@ -1515,6 +1528,210 @@ async function silentBackgroundRefresh() {
       window.startCustomerLiveTracker(savedId, false);
     }
   });
+})();
+</script>
+
+
+<script id="v45-utr-fraud-and-reupload-guard">
+(function(){
+  const USED_UTR_KEY = 'nursery_used_utr_registry_v1';
+  const USED_PROOF_KEY = 'nursery_used_proof_registry_v1';
+
+  function loadRegistry(key) {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(key) || '[]');
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveRegistry(key, list) {
+    try {
+      localStorage.setItem(key, JSON.stringify(list.slice(-300)));
+    } catch (_) {}
+  }
+
+  function computeFileFingerprint(file) {
+    return `${String(file.name || '').trim().toLowerCase()}|${Number(file.size || 0)}|${String(file.type || '').toLowerCase()}`;
+  }
+
+  function isValidScreenshotFile(file) {
+    if (!file) return { ok: false, reason: 'कृपया भुगतान का valid स्क्रीनशॉट चुनें।' };
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!allowedTypes.includes(String(file.type || '').toLowerCase())) {
+      return { ok: false, reason: 'केवल JPG, PNG या WebP स्क्रीनशॉट मान्य है।' };
+    }
+    if (!file.size || file.size < 1500 || file.size > 5 * 1024 * 1024) {
+      return { ok: false, reason: 'स्क्रीनशॉट का आकार सही नहीं है (1.5 KB से 5 MB के बीच होना चाहिए)।' };
+    }
+    const fp = computeFileFingerprint(file);
+    const usedProofs = loadRegistry(USED_PROOF_KEY);
+    if (usedProofs.includes(fp)) {
+      return { ok: false, reason: '⚠️ यह स्क्रीनशॉट पहले से इस्तेमाल हो चुका है! Duplicate या पुराना screenshot मान्य नहीं होगा।' };
+    }
+    return { ok: true, fingerprint: fp };
+  }
+
+  async function validateUtrUnique(utrNumber, excludeOrderId = '') {
+    const cleanUtr = String(utrNumber || '').trim();
+    if (!/^\d{10,16}$/.test(cleanUtr)) {
+      return { ok: false, reason: '⚠️ कृपया 10 से 16 अंकों का सही UTR नंबर दर्ज करें।' };
+    }
+    const usedUtrs = loadRegistry(USED_UTR_KEY);
+    if (usedUtrs.includes(cleanUtr)) {
+      return { ok: false, reason: `⚠️ UTR नंबर (${cleanUtr}) पहले से इस्तेमाल हो चुका है! एक UTR दोबारा इस्तेमाल नहीं होगा।` };
+    }
+    try {
+      const { data, error } = await db.from('order_requests').select('id, notes, status').order('created_at', { ascending: false }).limit(200);
+      if (!error && Array.isArray(data)) {
+        const duplicateRow = data.find(row => {
+          if (excludeOrderId && String(row.id) === String(excludeOrderId)) return false;
+          const notesStr = String(row.notes || '');
+          const m = notesStr.match(/UTR[:\s=-]*([A-Za-z0-9]{6,24})/i);
+          return m && m[1] === cleanUtr;
+        });
+        if (duplicateRow) {
+          return { ok: false, reason: `⚠️ यह UTR नंबर (${cleanUtr}) पहले से ऑर्डर #${duplicateRow.id} में दर्ज है! Duplicate UTR मान्य नहीं होगा।` };
+        }
+      }
+    } catch (_) {}
+    return { ok: true };
+  }
+
+  // Hook into orderForm submission before insert runs
+  const orderFormEl = document.getElementById('orderForm');
+  const proofInputEl = document.getElementById('paymentProofFile');
+  const utrInputEl = document.getElementById('paymentUtrNumber');
+
+  if (proofInputEl) {
+    proofInputEl.addEventListener('change', function() {
+      const f = this.files && this.files[0];
+      if (!f) return;
+      const check = isValidScreenshotFile(f);
+      if (!check.ok) {
+        alert(check.reason);
+        this.value = '';
+        const preview = document.getElementById('paymentProofPreview');
+        if (preview) preview.textContent = check.reason;
+        const submitBtn = document.getElementById('orderButton');
+        if (submitBtn) submitBtn.style.display = 'none';
+      }
+    });
+  }
+
+  if (orderFormEl) {
+    orderFormEl.addEventListener('submit', async function(e) {
+      const utrVal = utrInputEl ? utrInputEl.value.trim() : '';
+      const fileVal = proofInputEl && proofInputEl.files ? proofInputEl.files[0] : null;
+
+      const proofCheck = isValidScreenshotFile(fileVal);
+      if (!proofCheck.ok) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        alert(proofCheck.reason);
+        const btn = document.getElementById('orderButton');
+        if (btn) btn.disabled = false;
+        return;
+      }
+
+      const utrCheck = await validateUtrUnique(utrVal);
+      if (!utrCheck.ok) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        alert(utrCheck.reason + '\n\nचेतावनी: भुगतान / UTR सही नहीं होने पर ऑर्डर कन्फर्म नहीं किया जाएगा।');
+        const btn = document.getElementById('orderButton');
+        if (btn) btn.disabled = false;
+        return;
+      }
+
+      // Record used UTR and screenshot fingerprint locally on successful submission
+      window.addEventListener('nursery-order-created', function onCreated() {
+        window.removeEventListener('nursery-order-created', onCreated);
+        const uList = loadRegistry(USED_UTR_KEY);
+        if (!uList.includes(utrVal)) { uList.push(utrVal); saveRegistry(USED_UTR_KEY, uList); }
+        const pList = loadRegistry(USED_PROOF_KEY);
+        if (!pList.includes(proofCheck.fingerprint)) { pList.push(proofCheck.fingerprint); saveRegistry(USED_PROOF_KEY, pList); }
+      });
+    }, true);
+  }
+
+  // Add "Apne Mobile Number se Sahi UTR Dobara Bhejein" box inside live tracker
+  const trackerCard = document.getElementById('liveCustomerOrderTracker');
+  if (trackerCard) {
+    const reuploadBox = document.createElement('div');
+    reuploadBox.id = 'customerUtrReuploadBox';
+    reuploadBox.style.cssText = 'margin-top:12px;padding:12px;border-radius:14px;background:rgba(255,255,255,.12);border:1px dashed #fde047';
+    reuploadBox.innerHTML = `
+      <div style="font-size:13px;font-weight:900;color:#fef08a;margin-bottom:6px">
+        🔁 भुगतान / UTR में कोई समस्या है? अपने मोबाइल नंबर से सही UTR दोबारा भेजें
+      </div>
+      <div style="font-size:11.5px;color:#d1fae5;margin-bottom:8px">
+        चेतावनी: जब तक UTR और स्क्रीनशॉट से मिलान सही नहीं होगा, ऑर्डर कन्फर्म नहीं होगा। fraud होने पर ऑर्डर कन्फर्म नहीं किया जाएगा।
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <input id="reuploadMobileInput" type="tel" placeholder="10 अंकों का मोबाइल नंबर" style="margin:0;padding:8px 10px;font-size:13px;color:#14341f">
+        <input id="reuploadNewUtrInput" type="text" placeholder="नया सही UTR नंबर" style="margin:0;padding:8px 10px;font-size:13px;color:#14341f">
+      </div>
+      <button type="button" id="submitReuploadUtrBtn" style="width:100%;margin-top:8px;padding:9px 12px;background:#fef08a;color:#14532d;font-weight:900;border-radius:10px;font-size:13px">
+        📤 मोबाइल नंबर से नया UTR भेजें
+      </button>
+      <div id="reuploadUtrStatus" style="margin-top:6px;font-size:12px;font-weight:800;color:#fff"></div>
+    `;
+    trackerCard.appendChild(reuploadBox);
+
+    const savedPhone = localStorage.getItem('nursery_last_tracked_phone') || '';
+    const mobileInp = document.getElementById('reuploadMobileInput');
+    if (mobileInp && savedPhone) mobileInp.value = savedPhone;
+
+    document.getElementById('submitReuploadUtrBtn')?.addEventListener('click', async () => {
+      const mob = (document.getElementById('reuploadMobileInput')?.value || '').replace(/\D/g, '').slice(-10);
+      const newUtr = (document.getElementById('reuploadNewUtrInput')?.value || '').trim();
+      const statusEl = document.getElementById('reuploadUtrStatus');
+      const targetOrderId = localStorage.getItem('nursery_last_tracked_order_id') || '';
+
+      if (!/^\d{10}$/.test(mob)) {
+        if (statusEl) statusEl.textContent = '⚠️ कृपया सही 10 अंकों का मोबाइल नंबर डालें।';
+        return;
+      }
+      const check = await validateUtrUnique(newUtr, targetOrderId);
+      if (!check.ok) {
+        if (statusEl) statusEl.textContent = check.reason;
+        return;
+      }
+
+      if (statusEl) statusEl.textContent = 'नया UTR भेजा जा रहा है…';
+      try {
+        const { data: rows, error } = await db.from('order_requests')
+          .select('*')
+          .ilike('customer_phone', `%${mob}%`)
+          .order('created_at', { ascending: false })
+          .limit(5);
+        if (error) throw error;
+        const targetRow = (targetOrderId && rows?.find(r => String(r.id) === String(targetOrderId))) || (rows && rows[0]);
+        if (!targetRow) {
+          if (statusEl) statusEl.textContent = '⚠️ इस मोबाइल नंबर से कोई ऑर्डर नहीं मिला।';
+          return;
+        }
+        const oldNotes = String(targetRow.notes || '').replace(/UTR[:\s=-]*[A-Za-z0-9]{4,24}/gi, `UTR:${newUtr}`);
+        const finalNotes = oldNotes.includes(`UTR:${newUtr}`) ? oldNotes : `${oldNotes} | UTR:${newUtr} | REUPLOAD_PHONE:${mob}`;
+        const { error: updErr } = await db.from('order_requests')
+          .update({ notes: finalNotes, status: 'pending' })
+          .eq('id', targetRow.id);
+        if (updErr) throw updErr;
+
+        const uList = loadRegistry(USED_UTR_KEY);
+        if (!uList.includes(newUtr)) { uList.push(newUtr); saveRegistry(USED_UTR_KEY, uList); }
+
+        if (statusEl) {
+          statusEl.textContent = `✅ ऑर्डर #${targetRow.id} के लिए नया UTR (${newUtr}) भेज दिया गया है! स्क्रीनशॉट से मिलान होने के बाद ही ऑर्डर कन्फर्म होगा।`;
+        }
+        if (window.startCustomerLiveTracker) window.startCustomerLiveTracker(targetRow.id, true);
+      } catch (err) {
+        if (statusEl) statusEl.textContent = '❌ त्रुटि: ' + (err.message || 'UTR अपडेट नहीं हो सका।');
+      }
+    });
+  }
 })();
 </script>
 
