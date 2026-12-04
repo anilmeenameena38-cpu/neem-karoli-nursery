@@ -1842,5 +1842,127 @@ button, .btn, a.btn {
 })();
 </script>
 
+
+<style id="v50-pc-mobile-distinct-menu-fix">
+/* On PC (>700px): show clean horizontal navigation bar directly; hide mobile toggle button */
+@media (min-width:701px){
+  header#mainHeader #menuToggleButton {
+    display: none !important;
+  }
+  header#mainHeader nav#mainNavigation {
+    display: flex !important;
+    position: static !important;
+    width: auto !important;
+    max-width: none !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    margin-top: 12px !important;
+    padding: 8px 12px !important;
+    background: rgba(255,255,255,0.96) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.12) !important;
+    pointer-events: auto !important;
+  }
+  header#mainHeader nav#mainNavigation a,
+  header#mainHeader nav#mainNavigation button {
+    width: auto !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 8px 14px !important;
+    font-size: 13px !important;
+  }
+}
+
+/* On Mobile (<=700px): keep #menuToggleButton clean and toggle #mainNavigation cleanly */
+@media (max-width:700px){
+  header#mainHeader #menuToggleButton {
+    display: inline-flex !important;
+    z-index: 10020 !important;
+    pointer-events: auto !important;
+  }
+  header#mainHeader nav#mainNavigation:not(.menu-open) {
+    display: none !important;
+    pointer-events: none !important;
+  }
+  header#mainHeader nav#mainNavigation.menu-open {
+    display: flex !important;
+    position: fixed !important;
+    top: 66px !important;
+    left: 10px !important;
+    right: 10px !important;
+    width: auto !important;
+    max-width: none !important;
+    z-index: 10050 !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+    padding: 10px !important;
+    background: #ffffff !important;
+    border-radius: 12px !important;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.22) !important;
+    pointer-events: auto !important;
+  }
+}
+</style>
+
+<script id="v50-reliable-menu-and-buttons">
+(function(){
+  const toggleBtn = document.getElementById('menuToggleButton');
+  const navMenu = document.getElementById('mainNavigation');
+
+  if (toggleBtn && navMenu) {
+    toggleBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const open = navMenu.classList.toggle('menu-open');
+      toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
+
+  // Reliable handlers for info sections & tracking & admin login
+  document.querySelectorAll('nav#mainNavigation [data-info-target]').forEach(link => {
+    link.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const targetId = this.getAttribute('data-info-target');
+      document.querySelectorAll('#about, #plantCare, #plantTypes').forEach(sec => sec.classList.remove('nav-page-open'));
+      const secEl = document.getElementById(targetId);
+      if (secEl) {
+        secEl.classList.add('nav-page-open');
+        secEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      if (navMenu) navMenu.classList.remove('menu-open');
+    });
+  });
+
+  const trackNav = document.getElementById('customerTrackingNav');
+  if (trackNav) {
+    trackNav.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const trackModal = document.getElementById('customerTracking');
+      if (trackModal) trackModal.classList.add('tracking-modal-open');
+      const savedId = localStorage.getItem('nursery_last_tracked_order_id');
+      if (savedId && typeof window.startCustomerLiveTracker === 'function') {
+        window.startCustomerLiveTracker(savedId, false);
+      }
+      if (navMenu) navMenu.classList.remove('menu-open');
+    });
+  }
+
+  const adminNav = document.getElementById('adminPanelNav');
+  if (adminNav) {
+    adminNav.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (navMenu) navMenu.classList.remove('menu-open');
+      const ownerEl = document.getElementById('owner');
+      if (ownerEl) ownerEl.classList.add('login-visible');
+    });
+  }
+})();
+</script>
+
 </body>
 </html>
