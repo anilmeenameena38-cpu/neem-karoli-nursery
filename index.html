@@ -816,11 +816,17 @@ function renderCartModal() {
   });
 
   const checkoutStarted = orderModal.classList.contains('checkout-active');
-  html += `<div style="margin-top:10px;font-weight:800;color:var(--deep)">सामान का कुल मूल्य: ₹${subtotal.toFixed(2)}</div>`;
+  html += `<div style="margin-top:10px;padding:10px;background:#ecfdf5;border-radius:10px;font-weight:800;color:var(--deep);display:flex;justify-content:space-between"><span>सामान का कुल मूल्य:</span><span>₹${subtotal.toFixed(2)}</span></div>`;
+  html += `<button type="button" id="addMoreItemsBtn" style="width:100%;margin-top:10px;padding:11px;font-size:14px;background:#fff;color:#14532d;border:2px solid #16a34a;border-radius:10px;font-weight:900;cursor:pointer">🛍️ और सामान जोड़ें / और खरीदारी करें</button>`;
   if (!checkoutStarted) {
-    html += `<button type="button" id="startCheckoutButton" style="width:100%;margin-top:10px;padding:12px;font-size:15px">📦 डिलीवरी के लिए आगे बढ़ें →</button>`;
+    html += `<button type="button" id="startCheckoutButton" style="width:100%;margin-top:8px;padding:12px;font-size:15px">📦 डिलीवरी के लिए आगे बढ़ें →</button>`;
   }
   container.innerHTML = html;
+
+  document.getElementById('addMoreItemsBtn')?.addEventListener('click', () => {
+    closeOrderPopup();
+    document.getElementById('storeViewTabs')?.scrollIntoView({ behavior: 'smooth' });
+  });
 
   document.getElementById('startCheckoutButton')?.addEventListener('click', () => {
     orderModal.classList.add('checkout-active');
@@ -937,13 +943,11 @@ document.getElementById('orderForm')?.addEventListener('submit', async (e) => {
       plant_name: itemsSummaryText,
       quantity: totalQtyCount,
       unit_price: totalQtyCount > 0 ? Number((Number(totalAmount) / totalQtyCount).toFixed(4)) : Number(totalAmount),
-      total_amount: Number(totalAmount),
       customer_name: customerName,
       customer_phone: cleanPhone,
       customer_address: fullAddress,
       delivery_address: fullAddress,
-      utr_number: utrNumber,
-      notes: `CART_ORDER | UTR:${utrNumber} | PROOF:${proofUrl} | MAPS:${customerLocation?.mapsUrl || ''}`,
+      notes: `CART_ORDER | UTR:${utrNumber} | TOTAL:${totalAmount} | PROOF:${proofUrl} | MAPS:${customerLocation?.mapsUrl || ''}`,
       status: 'pending'
     }).select('id').single();
 
@@ -1161,11 +1165,35 @@ function applyRemoteCmsRules() {
 
 window.addEventListener('resize', applyRemoteCmsRules);
 
+async function silentBackgroundRefresh() {
+  try {
+    await syncSiteSettingsFromSupabase();
+    const { data, error } = await db.from('plants').select('*').order('name');
+    if (!error && Array.isArray(data)) {
+      const changed = JSON.stringify(data.map(x => [x.id, x.stock_quantity, x.selling_price, x.is_active, x.category])) !==
+                      JSON.stringify(plants.map(x => [x.id, x.stock_quantity, x.selling_price, x.is_active, x.category]));
+      if (changed) {
+        const searchVal = document.getElementById('storeProductSearch')?.value || '';
+        await loadPlants();
+        applyRemoteCmsRules();
+        if (searchVal) {
+          const q = searchVal.trim().toLowerCase();
+          document.querySelectorAll('.plant').forEach(card => {
+            card.style.display = card.textContent.toLowerCase().includes(q) ? '' : 'none';
+          });
+        }
+      }
+    }
+  } catch (_) {}
+}
+
 (async function initStorefront() {
   applySiteConfigToUI();
   await syncSiteSettingsFromSupabase();
   await loadPlants();
   applyRemoteCmsRules();
+  // हर 12 सेकंड में बैकग्राउंड में स्टॉक व सेटिंग्स अपने आप रिफ्रेश होंगी
+  setInterval(silentBackgroundRefresh, 12000);
 })();
 </script>
 </body>
