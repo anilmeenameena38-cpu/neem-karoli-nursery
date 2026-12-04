@@ -954,6 +954,12 @@ document.getElementById('orderForm')?.addEventListener('submit', async (e) => {
 
     if (insErr) throw insErr;
 
+    const createdOrderId = insertedOrder?.id ? String(insertedOrder.id) : '';
+    if (createdOrderId) {
+      localStorage.setItem('nursery_last_tracked_order_id', createdOrderId);
+      localStorage.setItem('nursery_last_tracked_phone', cleanPhone);
+    }
+
     closeOrderPopup();
     shoppingCart = [];
     updateCartBadge();
@@ -961,12 +967,15 @@ document.getElementById('orderForm')?.addEventListener('submit', async (e) => {
 
     const successBanner = document.getElementById('globalSuccessBanner');
     document.getElementById('successReceiptDetails').innerHTML = `
-      <b>ऑर्डर आईडी:</b> #${insertedOrder?.id || 'नया'}<br>
+      <b>ऑर्डर आईडी:</b> #${createdOrderId || 'नया'}<br>
       <b>ग्राहक:</b> ${safe(customerName)} (${cleanPhone})<br>
       <b>सामान:</b> ${safe(itemsSummaryText)}<br>
       <b>कुल भुगतान:</b> ₹${totalAmount} (UTR: ${utrNumber})
     `;
     successBanner.style.display = 'flex';
+    if (createdOrderId) {
+      startCustomerLiveTracker(createdOrderId, true);
+    }
   } catch (err) {
     status.textContent = '❌ त्रुटि: ' + err.message;
     button.disabled = false;
@@ -1197,5 +1206,317 @@ async function silentBackgroundRefresh() {
   setInterval(silentBackgroundRefresh, 12000);
 })();
 </script>
+
+<style id="v42-customer-live-tracker-style">
+#liveCustomerOrderTracker{
+  display:none;
+  margin:14px 0 18px;
+  padding:18px;
+  border-radius:20px;
+  background:linear-gradient(145deg,#052e16,#064e3b 60%,#0f5132);
+  color:#fff;
+  border:2px solid #34d399;
+  box-shadow:0 12px 32px rgba(6,78,59,.22);
+}
+.live-steps-row{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:6px;
+  margin:14px 0;
+}
+.live-step-pill{
+  background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.22);
+  border-radius:12px;
+  padding:8px 4px;
+  text-align:center;
+  font-size:11px;
+  font-weight:800;
+  color:#d1fae5;
+}
+.live-step-pill.done{
+  background:#16a34a;
+  border-color:#86efac;
+  color:#fff;
+  box-shadow:0 4px 12px rgba(22,163,74,.35);
+}
+.live-timer-box{
+  background:rgba(0,0,0,.28);
+  border:1px solid #6ee7b7;
+  border-radius:14px;
+  padding:12px 14px;
+  margin:12px 0;
+  text-align:center;
+}
+.live-timer-digits{
+  font-size:28px;
+  font-weight:900;
+  color:#fef08a;
+  letter-spacing:1px;
+  margin:4px 0;
+}
+</style>
+
+<script id="v42-customer-live-tracker-script">
+(function(){
+  const mainEl = document.querySelector('main');
+  if (!mainEl) return;
+
+  const trackerCard = document.createElement('section');
+  trackerCard.id = 'liveCustomerOrderTracker';
+  trackerCard.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <div>
+        <div style="font-size:12px;color:#a7f3d0;font-weight:800">🔔 लाइव ऑर्डर स्थिति (बेल व हिंदी वॉइस अलर्ट)</div>
+        <h3 id="liveTrackerOrderTitle" style="margin:2px 0 0;font-size:19px;color:#fef08a">ऑर्डर #—</h3>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <button type="button" id="toggleCustomerVoiceBtn" style="background:#fef08a;color:#14532d;padding:6px 11px;border-radius:9px;font-size:12px;font-weight:900">🔊 आवाज़ चालू</button>
+        <button type="button" id="hideCustomerTrackerBtn" style="background:rgba(255,255,255,.16);color:#fff;padding:6px 10px;border-radius:9px;font-size:12px">✕</button>
+      </div>
+    </div>
+
+    <div id="liveTrackerStatusBanner" style="margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.14);font-size:14px;font-weight:800;color:#fff">
+      जाँच की जा रही है…
+    </div>
+
+    <div class="live-steps-row">
+      <div class="live-step-pill" id="stepPill1">1. ऑर्डर मिला</div>
+      <div class="live-step-pill" id="stepPill2">2. स्वीकृत</div>
+      <div class="live-step-pill" id="stepPill3">3. कन्फर्म</div>
+      <div class="live-step-pill" id="stepPill4">4. डिलीवर</div>
+    </div>
+
+    <div class="live-timer-box" id="livePackingDeliveryTimerBox">
+      <div id="liveTimerPhaseLabel" style="font-size:12.5px;font-weight:800;color:#bbf7d0">⏳ पैकिंग व डिलीवरी समय गणना</div>
+      <div class="live-timer-digits" id="liveTimerClock">--:--</div>
+      <div id="liveTimerSubText" style="font-size:12px;color:#e2e8f0">दूरी (किमी × 3 मिनट) व पैकिंग समय के अनुसार समय चल रहा है</div>
+    </div>
+
+    <div id="liveTrackerDetailsText" style="font-size:12.5px;color:#d1fae5;line-height:1.5"></div>
+    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+      <a id="liveTrackerWaHelpBtn" href="https://wa.me/919887666626?text=नमस्ते,%20मुझे%20अपने%20ऑर्डर%20के%20बारे%20में%20पूछना%20है।" target="_blank" rel="noopener" style="background:#25D366;color:#fff;padding:7px 12px;border-radius:9px;font-size:12px;font-weight:800;text-decoration:none">💬 सहायता के लिए WhatsApp</a>
+    </div>
+  `;
+
+  const searchCard = mainEl.firstElementChild;
+  if (searchCard && searchCard.nextSibling) {
+    mainEl.insertBefore(trackerCard, searchCard.nextSibling);
+  } else {
+    mainEl.prepend(trackerCard);
+  }
+
+  let customerVoiceEnabled = true;
+  let lastAnnouncedKey = '';
+  let activeTrackedOrder = null;
+  let trackerPollTimer = null;
+  let countdownTickTimer = null;
+
+  document.getElementById('toggleCustomerVoiceBtn')?.addEventListener('click', () => {
+    customerVoiceEnabled = !customerVoiceEnabled;
+    const btn = document.getElementById('toggleCustomerVoiceBtn');
+    if (btn) {
+      btn.textContent = customerVoiceEnabled ? '🔊 आवाज़ चालू' : '🔇 आवाज़ बंद';
+    }
+    if (customerVoiceEnabled) {
+      playSweetBell();
+      speakHindi('आवाज़ चालू कर दी गई है।');
+    }
+  });
+
+  document.getElementById('hideCustomerTrackerBtn')?.addEventListener('click', () => {
+    trackerCard.style.display = 'none';
+  });
+
+  function playSweetBell() {
+    if (!customerVoiceEnabled) return;
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const now = ctx.currentTime;
+      const chimeNotes = [
+        { freq: 880, start: now, dur: 0.22 },
+        { freq: 1174.66, start: now + 0.18, dur: 0.28 },
+        { freq: 1567.98, start: now + 0.38, dur: 0.45 }
+      ];
+      chimeNotes.forEach(n => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(n.freq, n.start);
+        gain.gain.setValueAtTime(0.35, n.start);
+        gain.gain.exponentialRampToValueAtTime(0.001, n.start + n.dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(n.start);
+        osc.stop(n.start + n.dur);
+      });
+    } catch (_) {}
+  }
+
+  function speakHindi(text) {
+    if (!customerVoiceEnabled || !('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'hi-IN';
+      utter.rate = 0.98;
+      window.speechSynthesis.speak(utter);
+    } catch (_) {}
+  }
+
+  function extractDistanceKm(order) {
+    const notes = String(order?.notes || '');
+    const m = notes.match(/DISTANCE:([0-9.]+)km/i);
+    if (m && Number(m[1]) > 0) return Number(m[1]);
+    return 2.0;
+  }
+
+  function extractPackingMinutes(order) {
+    const notes = String(order?.notes || '');
+    const m = notes.match(/PACK_MIN:(\d+)/i);
+    if (m && Number(m[1]) > 0) return Number(m[1]);
+    return 7;
+  }
+
+  function updateCountdownClock() {
+    if (!activeTrackedOrder) return;
+    const status = String(activeTrackedOrder.status || 'pending').toLowerCase();
+    const clockEl = document.getElementById('liveTimerClock');
+    const phaseEl = document.getElementById('liveTimerPhaseLabel');
+    const subEl = document.getElementById('liveTimerSubText');
+    if (!clockEl || !phaseEl || !subEl) return;
+
+    if (status === 'delivered' || status === 'completed' || String(activeTrackedOrder.notes || '').includes('DELIVERY_STATUS:delivered')) {
+      phaseEl.textContent = '🎉 ऑर्डर डिलीवर हो चुका है';
+      clockEl.textContent = '00:00';
+      subEl.textContent = 'आपका ऑर्डर सफलतापूर्वक पहुँचा दिया गया है।';
+      return;
+    }
+    if (status === 'cancelled' || status === 'rejected') {
+      phaseEl.textContent = '❌ ऑर्डर रद्द';
+      clockEl.textContent = '--:--';
+      subEl.textContent = 'यह ऑर्डर रद्द कर दिया गया है।';
+      return;
+    }
+
+    const distKm = extractDistanceKm(activeTrackedOrder);
+    const packMinutes = extractPackingMinutes(activeTrackedOrder);
+    const deliveryMinutes = Math.max(1, Math.ceil(distKm * 3));
+
+    const createdMs = activeTrackedOrder.created_at ? new Date(activeTrackedOrder.created_at).getTime() : Date.now();
+    const elapsedSec = Math.max(0, Math.floor((Date.now() - createdMs) / 1000));
+    const packTotalSec = packMinutes * 60;
+    const deliveryTotalSec = deliveryMinutes * 60;
+
+    let remainingSec = 0;
+    if (elapsedSec < packTotalSec) {
+      remainingSec = packTotalSec - elapsedSec;
+      phaseEl.textContent = `📦 पैकिंग समय (${packMinutes} मिनट) चल रहा है`;
+      subEl.textContent = `पैकिंग के बाद ${distKm.toFixed(1)} किमी दूरी (1 किमी = 3 मिनट के हिसाब से ${deliveryMinutes} मिनट) का डिलीवरी टाइमर शुरू होगा।`;
+    } else {
+      const delElapsed = elapsedSec - packTotalSec;
+      remainingSec = Math.max(0, deliveryTotalSec - delElapsed);
+      phaseEl.textContent = `🛵 डिलीवरी टाइमर (${distKm.toFixed(1)} किमी × 3 मिनट = ${deliveryMinutes} मिनट)`;
+      subEl.textContent = `पैकिंग पूरी! बाइक से ${distKm.toFixed(1)} किमी दूरी के अनुसार अनुमानित डिलीवरी समय चल रहा है।`;
+    }
+
+    const mins = Math.floor(remainingSec / 60);
+    const secs = remainingSec % 60;
+    clockEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
+
+  function renderOrderInLiveCard(order, playAlertIfChanged) {
+    if (!order) return;
+    activeTrackedOrder = order;
+    trackerCard.style.display = 'block';
+
+    const orderId = order.id;
+    const rawStatus = String(order.status || 'pending').toLowerCase();
+    const isDel = rawStatus === 'delivered' || rawStatus === 'completed' || String(order.notes || '').includes('DELIVERY_STATUS:delivered');
+    const isCancel = rawStatus === 'cancelled' || rawStatus === 'rejected';
+    const isConf = rawStatus === 'confirmed' && !isDel;
+    const isAcc = rawStatus === 'accepted';
+
+    document.getElementById('liveTrackerOrderTitle').textContent = `ऑर्डर #${orderId} • ${order.customer_name || 'ग्राहक'}`;
+
+    const p1 = document.getElementById('stepPill1');
+    const p2 = document.getElementById('stepPill2');
+    const p3 = document.getElementById('stepPill3');
+    const p4 = document.getElementById('stepPill4');
+    [p1, p2, p3, p4].forEach(p => p?.classList.remove('done'));
+
+    let bannerMsg = '';
+    let voiceMsg = '';
+    let stageKey = `${orderId}:${rawStatus}:${isDel}`;
+
+    if (isCancel) {
+      bannerMsg = '❌ आपका ऑर्डर रद्द कर दिया गया है।';
+      voiceMsg = 'आपका ऑर्डर रद्द कर दिया गया है।';
+    } else if (isDel) {
+      [p1, p2, p3, p4].forEach(p => p?.classList.add('done'));
+      bannerMsg = '🚚 आपका ऑर्डर डिलीवर हो गया है! धन्यवाद।';
+      voiceMsg = 'बधाई हो, आपका ऑर्डर डिलीवर हो गया है। नीम करोली नर्सरी से जुड़ने के लिए धन्यवाद।';
+    } else if (isConf) {
+      [p1, p2, p3].forEach(p => p?.classList.add('done'));
+      bannerMsg = '✅ आपका भुगतान कन्फर्म हो गया है और ऑर्डर तैयार किया जा रहा है।';
+      voiceMsg = 'आपका भुगतान कन्फर्म कर दिया गया है और आपका ऑर्डर तैयार किया जा रहा है।';
+    } else if (isAcc) {
+      [p1, p2].forEach(p => p?.classList.add('done'));
+      bannerMsg = '👍 आपका ऑर्डर स्वीकार (Accept) कर लिया गया है!';
+      voiceMsg = 'आपका ऑर्डर स्वीकार कर लिया गया है।';
+    } else {
+      p1?.classList.add('done');
+      bannerMsg = '⏳ आपका ऑर्डर मिल गया है, भुगतान की जाँच चल रही है।';
+      voiceMsg = 'आपका ऑर्डर मिल गया है, आपके भुगतान की जाँच चल रही है।';
+    }
+
+    document.getElementById('liveTrackerStatusBanner').textContent = bannerMsg;
+    const distKm = extractDistanceKm(order);
+    const packMin = extractPackingMinutes(order);
+    const delMin = Math.max(1, Math.ceil(distKm * 3));
+    document.getElementById('liveTrackerDetailsText').innerHTML =
+      `🛍️ <b>सामान:</b> ${safe(order.plant_name || '')}<br>` +
+      `📏 <b>दूरी:</b> ${distKm.toFixed(1)} किमी | <b>पैकिंग:</b> ${packMin} मिनट | <b>डिलीवरी समय:</b> ${delMin} मिनट (${distKm.toFixed(1)} × 3 मिनट)`;
+
+    updateCountdownClock();
+
+    if (playAlertIfChanged && stageKey !== lastAnnouncedKey) {
+      lastAnnouncedKey = stageKey;
+      playSweetBell();
+      speakHindi(voiceMsg);
+    }
+  }
+
+  window.startCustomerLiveTracker = function(orderId, announceNow = false) {
+    if (!orderId) return;
+    if (announceNow) lastAnnouncedKey = '';
+    if (trackerPollTimer) clearInterval(trackerPollTimer);
+    if (countdownTickTimer) clearInterval(countdownTickTimer);
+
+    const pollOnce = async () => {
+      try {
+        const { data, error } = await db.from('order_requests').select('*').eq('id', orderId).maybeSingle();
+        if (!error && data) {
+          renderOrderInLiveCard(data, true);
+        }
+      } catch (_) {}
+    };
+
+    pollOnce();
+    trackerPollTimer = setInterval(pollOnce, 5000);
+    countdownTickTimer = setInterval(updateCountdownClock, 1000);
+  };
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const savedId = localStorage.getItem('nursery_last_tracked_order_id');
+    if (savedId) {
+      window.startCustomerLiveTracker(savedId, false);
+    }
+  });
+})();
+</script>
+
 </body>
 </html>
