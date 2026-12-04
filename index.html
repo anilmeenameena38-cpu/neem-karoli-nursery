@@ -1964,5 +1964,76 @@ button, .btn, a.btn {
 })();
 </script>
 
+
+<style id="v52-mobile-dropdown-solid-and-page-sync">
+@media (max-width:700px){
+  header#mainHeader nav#mainNavigation.menu-open {
+    display: flex !important;
+    position: fixed !important;
+    top: 64px !important;
+    left: 12px !important;
+    right: 12px !important;
+    width: auto !important;
+    max-width: none !important;
+    z-index: 40000 !important;
+    background: #ffffff !important;
+    border: 2px solid #15803d !important;
+    border-radius: 14px !important;
+    padding: 10px !important;
+    box-shadow: 0 18px 42px rgba(0,0,0,0.35) !important;
+    opacity: 1 !important;
+  }
+  header#mainHeader nav#mainNavigation.menu-open a,
+  header#mainHeader nav#mainNavigation.menu-open button {
+    background: #f0fdf4 !important;
+    color: #14532d !important;
+    opacity: 1 !important;
+    border-radius: 10px !important;
+    margin-bottom: 2px !important;
+  }
+}
+</style>
+
+<script id="v52-page-visibility-sync">
+(function(){
+  const origApply = window.applyRemoteCmsRules;
+  window.applyRemoteCmsRules = function() {
+    if (typeof origApply === 'function') origApply();
+    const c = (typeof remoteCmsConfig === 'object' && remoteCmsConfig) ? remoteCmsConfig : {};
+
+    const showHome = c.cmsxShowHome !== false;
+    const showAbout = c.cmsxShowAbout !== false;
+    const showCare = c.cmsxShowCare !== false;
+    const showTypes = c.cmsxShowTypes !== false;
+    const showContact = c.cmsxShowContact !== false;
+
+    const tabsWrap = document.getElementById('storeViewTabs');
+    const searchBox = document.getElementById('storeProductSearch')?.parentElement;
+    if (!showHome) {
+      if (tabsWrap) tabsWrap.style.display = 'none';
+      if (searchBox) searchBox.style.display = 'none';
+      ['viewPlantCategory', 'viewVegCategory', 'viewGroceryCategory'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = 'none';
+      });
+    } else if (searchBox) {
+      searchBox.style.display = 'flex';
+    }
+
+    const aboutNav = document.querySelector('nav#mainNavigation [data-info-target="about"]');
+    const careNav = document.querySelector('nav#mainNavigation [data-info-target="plantCare"]');
+    const typesNav = document.querySelector('nav#mainNavigation [data-info-target="plantTypes"]');
+    const contactNav = document.querySelector('nav#mainNavigation a[href="#contact"]');
+    const contactSec = document.getElementById('contact');
+
+    if (aboutNav) aboutNav.style.display = showAbout ? '' : 'none';
+    if (careNav) careNav.style.display = showCare ? '' : 'none';
+    if (typesNav) typesNav.style.display = showTypes ? '' : 'none';
+    if (contactNav) contactNav.style.display = showContact ? '' : 'none';
+    if (contactSec) contactSec.style.display = showContact ? '' : 'none';
+  };
+})();
+</script>
+
 </body>
 </html>
