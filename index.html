@@ -1078,8 +1078,95 @@ document.getElementById('storeProductSearch')?.addEventListener('input', functio
   });
 });
 
-applySiteConfigToUI();
-loadPlants();
+let remoteCmsConfig = {};
+
+async function syncSiteSettingsFromSupabase() {
+  try {
+    const { data, error } = await db.from('site_settings').select('config').eq('id', 'public').maybeSingle();
+    if (!error && data && data.config) {
+      remoteCmsConfig = data.config;
+    }
+  } catch (_) {}
+  applyRemoteCmsRules();
+}
+
+function applyRemoteCmsRules() {
+  const c = remoteCmsConfig || {};
+
+  // 1. Category Show / Hide switches from Android Admin App
+  const showPlants = c.cmsxPlantsVisible !== false;
+  const showVeg = c.cmsxVegVisible !== false;
+  const showGrocery = c.cmsxGroceryVisible !== false;
+
+  const plantSec = document.getElementById('viewPlantCategory');
+  const vegSec = document.getElementById('viewVegCategory');
+  const grocerySec = document.getElementById('viewGroceryCategory');
+
+  const plantTab = document.getElementById('showPlantsTab');
+  const vegTab = document.getElementById('showVegTab');
+  const groceryTab = document.getElementById('showGroceryTab');
+
+  if (plantSec) plantSec.style.display = showPlants ? 'block' : 'none';
+  if (vegSec) vegSec.style.display = showVeg ? 'block' : 'none';
+  if (grocerySec) grocerySec.style.display = showGrocery ? 'block' : 'none';
+
+  if (plantTab) plantTab.style.display = showPlants ? 'flex' : 'none';
+  if (vegTab) vegTab.style.display = showVeg ? 'flex' : 'none';
+  if (groceryTab) groceryTab.style.display = showGrocery ? 'flex' : 'none';
+
+  // Agar teeno band hon toh ek saaf message dikhayein
+  const tabsWrap = document.getElementById('storeViewTabs');
+  if (tabsWrap) {
+    tabsWrap.style.display = (showPlants || showVeg || showGrocery) ? 'grid' : 'none';
+  }
+
+  // 2. Homepage Title / Subtitle / Pages visibility
+  if (c.cmsxHomeTitle && String(c.cmsxHomeTitle).trim()) {
+    document.getElementById('headerNurseryName').textContent = String(c.cmsxHomeTitle).trim();
+  }
+  if (c.cmsxHomeSubtitle && String(c.cmsxHomeSubtitle).trim()) {
+    document.getElementById('headerNurseryTagline').textContent = String(c.cmsxHomeSubtitle).trim();
+  }
+
+  // 3. Column layouts (Desktop vs Mobile)
+  const isMobile = window.innerWidth <= 700;
+  const pCols = isMobile ? (c.cmsxMobilePlantCols || '3') : (c.cmsxDesktopPlantCols || '4');
+  const vCols = isMobile ? (c.cmsxMobileVegCols || '3') : (c.cmsxDesktopVegCols || '4');
+  const gCols = isMobile ? (c.cmsxMobileGroceryCols || '3') : (c.cmsxDesktopGroceryCols || '4');
+
+  const pList = document.getElementById('plantOnlyList');
+  const vList = document.getElementById('vegOnlyList');
+  const gList = document.getElementById('groceryOnlyList');
+
+  if (pList) pList.style.setProperty('grid-template-columns', `repeat(${pCols}, minmax(0, 1fr))`, 'important');
+  if (vList) vList.style.setProperty('grid-template-columns', `repeat(${vCols}, minmax(0, 1fr))`, 'important');
+  if (gList) gList.style.setProperty('grid-template-columns', `repeat(${gCols}, minmax(0, 1fr))`, 'important');
+
+  // 4. Category Order ON/OFF lock
+  const allOrdersOpen = c.cmsxAllOrders !== false;
+  const plantsOrderOpen = allOrdersOpen && (c.cmsxPlantsOrder !== false);
+  const vegOrderOpen = allOrdersOpen && (c.cmsxVegOrder !== false);
+  const groceryOrderOpen = allOrdersOpen && (c.cmsxGroceryOrder !== false);
+
+  if (!plantsOrderOpen && pList) {
+    pList.querySelectorAll('.plant-buy-button').forEach(btn => { btn.disabled = true; btn.textContent = '🔒 ऑर्डर बंद है'; });
+  }
+  if (!vegOrderOpen && vList) {
+    vList.querySelectorAll('.plant-buy-button').forEach(btn => { btn.disabled = true; btn.textContent = '🔒 ऑर्डर बंद है'; });
+  }
+  if (!groceryOrderOpen && gList) {
+    gList.querySelectorAll('.plant-buy-button').forEach(btn => { btn.disabled = true; btn.textContent = '🔒 ऑर्डर बंद है'; });
+  }
+}
+
+window.addEventListener('resize', applyRemoteCmsRules);
+
+(async function initStorefront() {
+  applySiteConfigToUI();
+  await syncSiteSettingsFromSupabase();
+  await loadPlants();
+  applyRemoteCmsRules();
+})();
 </script>
 </body>
 </html>
