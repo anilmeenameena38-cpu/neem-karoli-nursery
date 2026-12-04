@@ -933,8 +933,8 @@ document.getElementById('orderForm')?.addEventListener('submit', async (e) => {
     const subtotal = shoppingCart.reduce((sum, item) => sum + (item.price * item.qty), 0);
     const fee = (deliveryDistanceKm !== null && deliveryDistanceKm > cfg.plantFreeKm) ? Math.ceil((deliveryDistanceKm - cfg.plantFreeKm) * cfg.plantDeliveryRate) : 0;
     const totalAmount = (subtotal + fee).toFixed(2);
-    const itemsSummaryText = shoppingCart.map(i => `${i.name} (${i.qty} ${i.grocery ? 'pcs' : (i.veg ? 'kg' : 'plant')})`).join(', ');
-    const totalQtyCount = shoppingCart.reduce((sum, i) => sum + i.qty, 0);
+    const itemsSummaryText = shoppingCart.map(i => `${i.name} (${i.qty} ${i.veg ? 'kg' : 'pcs'})`).join(', ');
+    const totalQtyCount = shoppingCart.reduce((sum, i) => sum + Number(i.qty), 0);
     const customerName = document.getElementById('customer').value.trim();
     const cleanPhone = document.getElementById('phone').value.replace(/\D/g, '').slice(-10);
     const fullAddress = document.getElementById('village').value.trim() + ', ' + document.getElementById('address').value.trim();
@@ -947,6 +947,7 @@ document.getElementById('orderForm')?.addEventListener('submit', async (e) => {
       customer_phone: cleanPhone,
       customer_address: fullAddress,
       delivery_address: fullAddress,
+      stock_items: shoppingCart.map(item => ({ id: String(item.id), qty: Number(item.qty) })),
       notes: `CART_ORDER | UTR:${utrNumber} | TOTAL:${totalAmount} | PROOF:${proofUrl} | MAPS:${customerLocation?.mapsUrl || ''}`,
       status: 'pending'
     }).select('id').single();
