@@ -547,7 +547,9 @@ footer a{color:#34d399;font-weight:700;text-decoration:none}
 const SUPABASE_URL = 'https://knwpnjzwknnzdkyboeuy.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ANudpZPHHiFcBeI3U7SaEA_QRzMOywA';
 const OWNER_UID = '1a014e64-4b85-4d2a-ba62-2cae5d9f10c9';
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const db = (window.supabase && typeof window.supabase.createClient === 'function')
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+  : null;
 
 let plants = [];
 let shoppingCart = [];
@@ -641,7 +643,7 @@ function fillSettingsForm() {
   document.getElementById('settingShopStatus').value = cfg.shopStatus;
 }
 
-document.getElementById('siteSettingsForm')?.addEventListener('submit', function(e) {
+document.getElementById('siteSettingsForm')?.addEventListener('submit', async function(e) {
   e.preventDefault();
   const newConfig = Object.assign({}, getSiteConfig(), {
     nurseryName: document.getElementById('settingNurseryName').value.trim(),
