@@ -2049,30 +2049,68 @@ button, .btn, a.btn {
     const showTypes = c.cmsxShowTypes !== false;
     const showContact = c.cmsxShowContact !== false;
 
+    // 1. Homepage Title, Subtitle & Theme Color
+    if (c.cmsxHomeTitle && String(c.cmsxHomeTitle).trim()) {
+      const t = String(c.cmsxHomeTitle).trim();
+      const h1 = document.getElementById('headerNurseryName');
+      const pt = document.getElementById('pageTitle');
+      const fn = document.getElementById('footerNurseryName');
+      if (h1) h1.textContent = t;
+      if (pt) pt.textContent = t;
+      if (fn) fn.textContent = '🌱 ' + t;
+    }
+    if (c.cmsxHomeSubtitle && String(c.cmsxHomeSubtitle).trim()) {
+      const st = document.getElementById('headerNurseryTagline');
+      if (st) st.textContent = String(c.cmsxHomeSubtitle).trim();
+    }
+    if (c.cmsxThemeColor && /^#[0-9a-fA-F]{3,8}$/.test(String(c.cmsxThemeColor).trim())) {
+      const hex = String(c.cmsxThemeColor).trim();
+      document.documentElement.style.setProperty('--green', hex);
+      document.documentElement.style.setProperty('--deep', hex);
+      const hdr = document.getElementById('mainHeader');
+      if (hdr) hdr.style.background = hex;
+    }
+
+    // 2. Show/Hide Homepage Categories
     const tabsWrap = document.getElementById('storeViewTabs');
     const searchBox = document.getElementById('storeProductSearch')?.parentElement;
     if (!showHome) {
-      if (tabsWrap) tabsWrap.style.display = 'none';
-      if (searchBox) searchBox.style.display = 'none';
+      if (tabsWrap) tabsWrap.style.setProperty('display', 'none', 'important');
+      if (searchBox) searchBox.style.setProperty('display', 'none', 'important');
       ['viewPlantCategory', 'viewVegCategory', 'viewGroceryCategory'].forEach(id => {
         const el = document.getElementById(id);
-        if (el) el.style.display = 'none';
+        if (el) el.style.setProperty('display', 'none', 'important');
       });
-    } else if (searchBox) {
-      searchBox.style.display = 'flex';
+    } else {
+      if (searchBox) searchBox.style.display = 'flex';
+      const showPlants = c.cmsxPlantsVisible !== false;
+      const showVeg = c.cmsxVegVisible !== false;
+      const showGrocery = c.cmsxGroceryVisible !== false;
+      if (tabsWrap) tabsWrap.style.display = (showPlants || showVeg || showGrocery) ? 'grid' : 'none';
+      const pSec = document.getElementById('viewPlantCategory');
+      const vSec = document.getElementById('viewVegCategory');
+      const gSec = document.getElementById('viewGroceryCategory');
+      if (pSec) pSec.style.display = showPlants ? 'block' : 'none';
+      if (vSec) vSec.style.display = showVeg ? 'block' : 'none';
+      if (gSec) gSec.style.display = showGrocery ? 'block' : 'none';
     }
 
+    // 3. Show/Hide About, Care, Types, Contact in Navigation & Page
     const aboutNav = document.querySelector('nav#mainNavigation [data-info-target="about"]');
     const careNav = document.querySelector('nav#mainNavigation [data-info-target="plantCare"]');
     const typesNav = document.querySelector('nav#mainNavigation [data-info-target="plantTypes"]');
     const contactNav = document.querySelector('nav#mainNavigation a[href="#contact"]');
     const contactSec = document.getElementById('contact');
 
-    if (aboutNav) aboutNav.style.display = showAbout ? '' : 'none';
-    if (careNav) careNav.style.display = showCare ? '' : 'none';
-    if (typesNav) typesNav.style.display = showTypes ? '' : 'none';
-    if (contactNav) contactNav.style.display = showContact ? '' : 'none';
-    if (contactSec) contactSec.style.display = showContact ? '' : 'none';
+    if (aboutNav) aboutNav.style.setProperty('display', showAbout ? '' : 'none', 'important');
+    if (careNav) careNav.style.setProperty('display', showCare ? '' : 'none', 'important');
+    if (typesNav) typesNav.style.setProperty('display', showTypes ? '' : 'none', 'important');
+    if (contactNav) contactNav.style.setProperty('display', showContact ? '' : 'none', 'important');
+    if (contactSec) contactSec.style.setProperty('display', showContact ? 'block' : 'none', 'important');
+
+    if (!showAbout) document.getElementById('about')?.classList.remove('nav-page-open');
+    if (!showCare) document.getElementById('plantCare')?.classList.remove('nav-page-open');
+    if (!showTypes) document.getElementById('plantTypes')?.classList.remove('nav-page-open');
   };
 })();
 </script>
