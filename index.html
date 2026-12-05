@@ -660,7 +660,31 @@ document.getElementById('siteSettingsForm')?.addEventListener('submit', function
   loadPlants();
   const stat = document.getElementById('siteSettingsStatus');
   stat.style.display = 'block';
-  stat.textContent = '✅ सेटिंग्स सुरक्षित हो गईं!';
+  stat.textContent = '⏳ सेटिंग्स Supabase में सिंक हो रही हैं…';
+  try {
+    const mergedCms = Object.assign({}, remoteCmsConfig || {}, {
+      cmsxHomeTitle: newConfig.nurseryName,
+      cmsxHomeSubtitle: newConfig.tagline,
+      cmsxAllOrders: newConfig.shopStatus !== 'closed'
+    });
+    await db.from('site_settings').upsert({
+      id: 'public',
+      config: mergedCms,
+      updated_at: new Date().toISOString()
+    });
+    const { data: sharedRow } = await db.from('nursery_site_settings').select('settings').eq('id', '1').maybeSingle();
+    const sharedSettings = (sharedRow && typeof sharedRow.settings === 'object' && sharedRow.settings) ? sharedRow.settings : {};
+    sharedSettings.siteControl = Object.assign({}, sharedSettings.siteControl || {}, {
+      manualOrderOpen: newConfig.shopStatus !== 'closed',
+      orderScheduleEnabled: true
+    });
+    await db.from('nursery_site_settings').upsert({ id: '1', settings: sharedSettings });
+    remoteCmsConfig = mergedCms;
+    applyRemoteCmsRules();
+    stat.textContent = '✅ सेटिंग्स सुरक्षित और Supabase में सिंक हो गईं!';
+  } catch (err) {
+    stat.textContent = '✅ लोकल सेटिंग्स सेव हुईं (Supabase सिंक नोट: ' + (err.message || 'जाँचें') + ')';
+  }
 });
 
 async function loadPlants() {
@@ -939,6 +963,7 @@ document.getElementById('orderForm')?.addEventListener('submit', async (e) => {
     const cleanPhone = document.getElementById('phone').value.replace(/\D/g, '').slice(-10);
     const fullAddress = document.getElementById('village').value.trim() + ', ' + document.getElementById('address').value.trim();
 
+    const distForNotes = (deliveryDistanceKm !== null ? Number(deliveryDistanceKm) : 2.0).toFixed(1);
     const { data: insertedOrder, error: insErr } = await db.from('order_requests').insert({
       plant_name: itemsSummaryText,
       quantity: totalQtyCount,
@@ -948,9 +973,20 @@ document.getElementById('orderForm')?.addEventListener('submit', async (e) => {
       customer_address: fullAddress,
       delivery_address: fullAddress,
       stock_items: shoppingCart.map(item => ({ id: String(item.id), qty: Number(item.qty) })),
-      notes: `CART_ORDER | UTR:${utrNumber} | TOTAL:${totalAmount} | PROOF:${proofUrl} | MAPS:${customerLocation?.mapsUrl || ''}`,
+      notes: `CART_ORDER | UTR:${utrNumber} | TOTAL:${totalAmount} | DISTANCE:${distForNotes}km | PACK_MIN:7 | PROOF:${proofUrl} | MAPS:${customerLocation?.mapsUrl || ''}`,
       status: 'pending'
     }).select('id').single();
+
+    if (!insErr) {
+      for (const cartItem of shoppingCart) {
+        const matchedPlant = plants.find(pl => String(pl.id) === String(cartItem.id));
+        if (matchedPlant) {
+          const currentStock = Number(matchedPlant.stock_quantity) || 0;
+          const nextStock = Math.max(0, Number((currentStock - Number(cartItem.qty || 0)).toFixed(3)));
+          await db.from('plants').update({ stock_quantity: nextStock }).eq('id', cartItem.id);
+        }
+      }
+    }
 
     if (insErr) throw insErr;
 
