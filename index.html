@@ -1,0 +1,2457 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title id="pageTitle">श्री नीम करोली महाराज ग्रीन नर्सरी</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// मोबाइल नेटवर्क पर jsDelivr उपलब्ध न हो तो Supabase SDK को unpkg से लोड करें।
+if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+  document.write('<script src="https://unpkg.com/@supabase/supabase-js@2"><\/script>');
+}
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+const paymentProofInput = document.getElementById('paymentProofFile');
+if (!paymentProofInput) return;
+paymentProofInput.addEventListener('change', function () {
+  const file = this.files && this.files[0], preview = document.getElementById('paymentProofPreview');
+  const submitButton = document.getElementById('orderButton');
+  if (submitButton) submitButton.style.display = 'none';
+  if (!preview) return;
+  preview.textContent = '';
+  if (!file) return;
+  if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
+    preview.textContent = '❌ कृपया JPG, PNG या WebP स्क्रीनशॉट चुनें, आकार 5 MB से अधिक न हो।';
+    this.value = ''; return;
+  }
+  const image = document.createElement('img'); image.alt = 'भुगतान स्क्रीनशॉट का पूर्वावलोकन';
+  image.style.cssText = 'display:block;max-width:100%;max-height:260px;margin:8px auto;border-radius:10px;border:1px solid #ddd';
+  image.src = URL.createObjectURL(file); image.onload = () => URL.revokeObjectURL(image.src); preview.appendChild(image);
+  const note = document.createElement('div'); note.textContent = '✅ स्क्रीनशॉट चुना गया: ' + file.name; preview.appendChild(note);
+  if (submitButton) { submitButton.style.display = 'block'; submitButton.textContent = 'Submit & Send Order'; }
+});
+});
+</script>
+<style>
+:root{
+  --green:#15803d;
+  --deep:#064e3b;
+  --emerald:#0f5132;
+  --mint:#ecfdf5;
+  --line:#d1fae5;
+  --ink:#14341f;
+  --muted:#4b6354;
+  --shadow:0 10px 30px rgba(10,50,25,0.08);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:110px}
+body{margin:0;font-family:Arial,"Noto Sans Devanagari",sans-serif;background:linear-gradient(180deg,#f0fdf4 0,#ffffff 35%,#f8faf7 100%);color:var(--ink);line-height:1.6}
+#siteNoticeTicker{display:none;background:#064e3b;color:#fef08a;padding:8px 14px;font-size:14px;font-weight:700;overflow:hidden;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,0.15)}
+#siteNoticeTicker marquee{vertical-align:middle}
+#siteOfferBanner{display:none;background:linear-gradient(90deg,#b45309,#d97706,#b45309);color:#fff;text-align:center;padding:9px 14px;font-weight:800;font-size:14px;letter-spacing:0.5px}
+#siteClosedBanner{display:none;background:#dc2626;color:#fff;text-align:center;padding:12px 14px;font-weight:800;font-size:15px}
+header{
+  position:relative;
+  text-align:center;
+  color:#fff;
+  padding:clamp(28px,4.5vw,48px) 16px 26px;
+  background:radial-gradient(circle at 50% 18%,#10b98130,transparent 55%),linear-gradient(135deg,#022c22 0%,#064e3b 50%,#0f5132 100%);
+  box-shadow:0 12px 36px rgba(4,44,22,0.25);
+  border-bottom:3px solid #34d39940;
+}
+.header-badge-box{display:inline-flex;align-items:center;gap:12px;margin-bottom:10px}
+.header-logo-glow{font-size:46px;line-height:1;filter:drop-shadow(0 4px 16px rgba(253,224,71,0.6))}
+header h1{font-size:clamp(22px,3.8vw,38px);margin:0 auto 8px;max-width:960px;font-weight:900;letter-spacing:0.5px;color:#fff;text-shadow:0 3px 14px rgba(0,0,0,0.6),0 1px 2px #fef08a80}
+header p{margin:4px auto;max-width:760px;font-size:clamp(13px,1.6vw,15px);opacity:0.95}
+.hours-pill{display:inline-block;background:rgba(255,255,255,0.15);backdrop-filter:blur(6px);padding:5px 14px;border-radius:20px;border:1px solid rgba(255,255,255,0.3);font-size:13px;margin-top:8px;font-weight:700;color:#fef08a;text-shadow:0 1px 4px rgba(0,0,0,0.5)}
+nav{
+  position:sticky;top:0;z-index:1000;display:flex;justify-content:center;align-items:center;flex-wrap:nowrap;overflow-x:auto;gap:8px;padding:10px 14px;background:#fffffffa;backdrop-filter:blur(14px);box-shadow:0 6px 22px rgba(0,0,0,0.08);border-bottom:1px solid #d1fae5;scrollbar-width:none;
+}
+nav::-webkit-scrollbar{display:none}
+.about-nav-menu{position:relative;flex:0 0 auto;z-index:1500;pointer-events:auto;}
+.about-nav-menu>a, nav a, #adminPanelNav{position:relative;z-index:1501;display:block;flex:0 0 auto;pointer-events:auto;text-align:center;padding:10px 16px;border:1.5px solid #a7f3d0;border-radius:14px;background:linear-gradient(135deg,#f0fdf4,#dcfce7);color:var(--deep);font-weight:900;font-size:13.5px;text-decoration:none;cursor:pointer;box-shadow:0 3px 10px rgba(16,185,129,0.1)}
+.about-nav-submenu{pointer-events:auto;position:absolute;top:calc(100% + 6px);left:0;min-width:210px;display:flex;flex-direction:column;gap:6px;padding:8px;background:#fff;border:1px solid #a7f3d0;border-radius:14px;box-shadow:0 10px 24px rgba(0,0,0,.15);z-index:1100}
+.about-nav-submenu[hidden]{display:none!important}
+.about-nav-submenu a{display:block;white-space:nowrap;text-align:left;padding:10px 12px;border-radius:10px;background:#f0fdf4;color:var(--deep);font-weight:800;text-decoration:none}
+#about, #plantCare, #plantTypes{display:none}
+#about.nav-page-open, #plantCare.nav-page-open, #plantTypes.nav-page-open{display:block}
+main{max-width:1280px;margin:0 auto;padding:18px 14px}
+.card{background:#fff;border:1px solid #e0ede0;border-radius:20px;padding:clamp(14px,2vw,22px);margin-bottom:18px;box-shadow:var(--shadow)}
+.plants{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,215px),1fr));gap:14px}
+.plant{position:relative;background:#fff;border:1px solid #e2eee0;border-radius:18px;padding:12px;text-align:center;box-shadow:0 4px 16px rgba(10,50,25,0.05);display:flex;flex-direction:column;justify-content:space-between}
+.plant.sold-out{border-color:#fecaca !important;background:#fffcfc !important;opacity:0.92;}
+.plant.sold-out img{filter:grayscale(60%);opacity:0.75;}
+.plant-badge-soldout{position:absolute;top:10px;right:10px;background:#dc2626;color:#fff;padding:3px 9px;border-radius:8px;font-size:11px;font-weight:800;box-shadow:0 2px 6px rgba(0,0,0,0.25)}
+.plant img{display:block;width:100%;height:155px;object-fit:contain;border-radius:12px;margin-bottom:8px;background:#f7faf7}
+.plant h3{margin:4px 0 2px;font-size:16px;font-weight:800;color:#14341f}
+.price-tag{display:inline-block;background:#ecfdf5;color:#0f766e;border:1px solid #a7f3d0;font-weight:900;font-size:14px;padding:3px 10px;border-radius:14px;margin:4px 0 6px}
+.stock-text{font-size:12px;color:var(--muted);margin:0 0 8px;font-weight:700}
+.card-stepper-box{background:#f8faf6;border:1px solid #dbe7d7;border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+.stepper-label{font-size:12px;font-weight:800;color:var(--deep);display:flex;justify-content:space-between}
+.stepper-row{display:flex;align-items:center;gap:4px}
+.stepper-btn{width:32px;height:32px;min-width:32px;padding:0;font-size:18px;font-weight:900;background:#fff;color:var(--deep);border:1px solid #cbd5e1;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.card-qty-input{margin:0!important;padding:5px 6px!important;text-align:center;font-weight:800;font-size:15px!important;border-radius:8px!important;border:1px solid #cbd5e1!important}
+.plant-buy-button{width:100%!important;padding:8px 12px!important;font-size:13.5px!important;font-weight:800;border-radius:10px;margin-top:6px}
+.plant-buy-button.in-cart-remove{background:linear-gradient(135deg,#dc2626,#991b1b)!important;color:#fff!important}
+.plant-buy-button:disabled{background:#cbd5e1!important;color:#64748b!important;cursor:not-allowed}
+label{display:block;font-weight:700;margin:10px 0 3px;color:#294d32}
+input,select,textarea{display:block;width:100%;padding:10px 12px;margin:6px 0 10px;border:1px solid #c9ddc4;border-radius:10px;background:#fff;font:inherit;font-size:15px}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#25884b,#116334);color:#fff;border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}
+.status{background:#f4fbf6;border:1px solid #cde7d4;border-radius:12px;padding:12px;margin:8px 0}
+#owner{display:none}
+#owner.login-visible{display:block;position:fixed;inset:0;z-index:20000;overflow-y:auto;background:rgba(10,35,19,.78);padding:16px 12px}
+#owner.login-visible>form,#owner.login-visible>.admin-pane,#owner.login-visible>#ownerPanelHeader,#owner.login-visible>#adminTabs{max-width:1000px;margin:0 auto 12px;background:#fff;border-radius:14px;padding:16px}
+.admin-tabs{display:none;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:6px}
+.admin-tab{background:#fff;color:var(--green);border:1px solid var(--line);border-radius:10px;padding:8px;font-size:12px;display:flex;flex-direction:column;align-items:center}
+.admin-tab.active{background:linear-gradient(135deg,#176b37,#104b29);color:#fff}
+.admin-pane{display:none}
+.admin-pane.active{display:block}
+.plant-manage-buttons{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:12px}
+.plant-manage-button{background:#f2f8ef;color:var(--green);border:1px solid var(--line);padding:8px 10px;font-size:13px;border-radius:8px}
+.plant-manage-button.active{background:var(--green);color:#fff}
+.manage-view{display:none}
+.manage-view.active{display:block}
+.manage-category-columns,.stock-category-columns,.sales-category-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;align-items:start}
+.manage-category-card,.stock-category-card,.sales-category-card{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fbfef9}
+.stock-row,.sale-row{display:flex;justify-content:space-between;align-items:center;padding:10px 4px;border-bottom:1px solid #eef2eb;flex-wrap:wrap;gap:8px}
+.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}
+.metric{background:linear-gradient(145deg,#f1f9ee,#fff);border:1px solid var(--line);border-radius:14px;padding:12px}
+.metric-label{font-size:12px;color:var(--muted);font-weight:700}
+.metric-value{font-size:22px;font-weight:800;color:var(--green);margin-top:4px}
+.order-item-card{border:1px solid #eef2eb;border-radius:12px;padding:12px;margin-bottom:10px;background:#fbfef9}
+.order-item-card.is-pending{border-left:5px solid #f59e0b}
+.order-item-card.is-confirmed{border-left:5px solid #16a34a;background:#f9fdf8}
+.order-item-card.is-delivered{border-left:5px solid #2563eb;background:#f0f7ff}
+.order-item-card.is-cancelled{border-left:5px solid #dc2626;background:#fffaf9}
+#loudAlertBanner{display:none;position:sticky;top:10px;z-index:2500;background:#dc2626;color:#fff;padding:14px 18px;border-radius:12px;margin-bottom:14px}
+.settings-subtabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:2px solid var(--line);padding-bottom:8px;margin-bottom:14px}
+.settings-subtab{background:#f8faf6;color:var(--green);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer}
+.settings-subtab.active{background:var(--green);color:#fff}
+.settings-subpane{display:none;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+.settings-subpane.active{display:block}
+#floatingBottomCartBar{display:none;position:fixed;bottom:0;left:0;right:0;z-index:9980;background:linear-gradient(90deg,#064e3b,#15803d);color:#fff;padding:12px 18px;box-shadow:0 -6px 25px rgba(0,0,0,0.25);align-items:center;justify-content:space-between;border-top:2px solid #34d399}
+#globalSuccessBanner{display:none;position:fixed;inset:0;z-index:50000;width:100%;height:100%;overflow-y:auto;padding:18px 14px;background:rgba(5,35,24,.82);color:#fff;align-items:center;justify-content:center;text-align:center}
+#globalSuccessBanner .success-page-card{width:min(100%,520px);margin:auto;padding:22px 18px;border-radius:20px;background:linear-gradient(145deg,#064e3b,#15803d);border:2px solid #34d399}
+#globalSuccessBanner .success-action-button{min-height:44px;padding:10px 15px;border:0;border-radius:10px;font-weight:800;font-size:14px;cursor:pointer;flex:1 1 145px}
+#floatingWaWidget{display:none;position:fixed;bottom:75px;left:16px;z-index:9970;background:#25D366;color:#fff;width:48px;height:48px;border-radius:50%;align-items:center;justify-content:center;font-size:26px;box-shadow:0 6px 20px rgba(37,211,102,0.4);text-decoration:none}
+#order:not([hidden]){position:fixed;inset:0;z-index:30000;background:rgba(8,25,13,.72);padding:14px;display:flex;align-items:center;justify-content:center;overflow-y:auto}
+#order[hidden]{display:none !important}
+#order .order-modal-card{width:min(100%,580px);max-height:calc(100dvh - 28px);overflow-y:auto;background:#fff;border-radius:20px;padding:18px;border-top:5px solid #25884b}
+#order:not(.checkout-active) #orderForm{display:none !important}
+#order.checkout-active #orderForm{display:block !important}
+#customerTracking{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30000;width:min(calc(100vw - 28px),400px);max-height:80dvh;overflow-y:auto;background:#fff;padding:18px;border-radius:18px;box-shadow:0 22px 70px #0006}
+#customerTracking.tracking-modal-open{display:block}
+.store-view-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 14px;padding:5px;background:#e7f4ea;border:1px solid #cce8d3;border-radius:15px}
+.store-view-tab{display:flex;align-items:center;justify-content:center;min-height:42px;padding:8px 6px;border:1px solid #cce8d3;border-radius:11px;background:#fff;color:#14532d;font-size:13px;font-weight:900;cursor:pointer}
+.store-view-tab.active{color:#fff;border-color:#08783c;background:linear-gradient(135deg,#08783c,#064e2b)}
+.mobile-store-nav{display:none}
+@media(max-width:700px){
+  body{padding-bottom:78px;background:#eef7ea}
+  nav{display:none!important}
+  .plants{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+  .plant{padding:6px!important;border-radius:10px!important}
+  .plant img{height:84px!important}
+  .plant h3{font-size:11px!important}
+  .price-tag{font-size:9.5px!important;padding:2px 4px!important}
+  .stock-text{font-size:8.5px!important}
+  .stepper-btn{width:22px!important;min-width:22px!important;height:24px!important;font-size:13px!important}
+  .card-qty-input{font-size:11px!important;padding:2px!important}
+  .plant-buy-button{font-size:9px!important;padding:5px 2px!important}
+  .mobile-store-nav{position:fixed;left:0;right:0;bottom:0;z-index:9990;display:flex;align-items:center;justify-content:space-around;padding:5px 8px;background:#fff;border-top:1px solid #dce8df;box-shadow:0 -4px 18px rgba(15,60,35,.10)}
+  .mobile-store-link{position:relative;display:flex;flex:1;flex-direction:column;align-items:center;background:transparent!important;color:#64748b!important;padding:2px!important;font-weight:700}
+  .mobile-store-link.active{color:#15803d!important}
+  .mobile-store-link span{font-size:21px}
+  .mobile-store-link small{font-size:10px}
+  .mobile-store-link b{position:absolute;top:0;right:calc(50% - 20px);background:#dc2626;color:#fff;border-radius:20px;min-width:16px;height:16px;font-size:10px;line-height:16px;text-align:center}
+  #floatingBottomCartBar{bottom:58px;padding:9px 12px;font-size:12px}
+}
+@media(min-width:701px){
+  #plantOnlyList.plants, #vegOnlyList.plants, #groceryOnlyList.plants{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+footer{background:linear-gradient(135deg,#022c22,#064e3b);color:#fff;text-align:center;padding:24px 16px;margin-top:24px;border-radius:20px 20px 0 0}
+footer h3{margin:0 0 6px;color:#34d399}
+footer a{color:#34d399;font-weight:700;text-decoration:none}
+#menuToggleButton{display:inline-flex;align-items:center;gap:7px;margin:0 0 8px;padding:8px 12px;border:1px solid #ffffff70;border-radius:9px;background:#ffffff;color:#14532d;font-weight:800;cursor:pointer}
+#mainNavigation:not(.menu-open){display:none !important}
+#mainNavigation.menu-open{display:flex !important;position:absolute;top:100%;left:12px;right:12px;max-width:280px;z-index:10000;flex-direction:column;align-items:stretch;gap:6px;padding:10px;background:#fff;border:1px solid #d1fae5;border-radius:12px;box-shadow:0 12px 28px #0002}
+#mainNavigation a,#mainNavigation button{display:flex;align-items:center;width:100%;padding:10px 12px;border:0;border-radius:8px;background:#f0fdf4;color:#14532d;text-align:left;text-decoration:none;font-weight:800;cursor:pointer}
+.cart-line-item{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:9px;align-items:center;background:#fff;padding:8px;border-radius:10px;margin-bottom:8px;border:1px solid #e0ede0}
+.cart-line-item img,.cart-item-placeholder{width:60px;height:60px;object-fit:cover;border-radius:8px;background:#ecfdf5;display:flex;align-items:center;justify-content:center;font-size:24px}
+.admin-form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.admin-form-grid .full-span{grid-column:1/-1}
+.admin-primary-submit{width:100%;padding:12px;font-size:15px;border-radius:11px;background:linear-gradient(135deg,#16a34a,#065f46);color:#fff;font-weight:800}
+</style>
+</head>
+<body>
+
+<div id="siteNoticeTicker"><marquee id="siteNoticeTickerText" behavior="scroll" direction="left">🌱 श्री नीम करोली महाराज ग्रीन नर्सरी में आपका स्वागत है!</marquee></div>
+<div id="siteOfferBanner">🎉 विशेष ऑफर: आज सभी आर्डर्स पर <span id="bannerDiscountText">10%</span> की सीधी छूट!</div>
+<div id="siteClosedBanner">⚠️ सूचना: आज नर्सरी बंद है। नए ऑर्डर कल से स्वीकार किए जाएँगे।</div>
+
+<div id="globalSuccessBanner" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="success-page-card">
+    <div style="width:68px;height:68px;margin:0 auto 10px;border-radius:50%;background:#dcfce7;color:#166534;display:flex;align-items:center;justify-content:center;font-size:38px">✓</div>
+    <div style="font-size:14px;color:#bbf7d0;font-weight:700;margin-bottom:4px">श्री नीम करोली महाराज ग्रीन नर्सरी</div>
+    <h3 id="successPageTitle" style="margin:0 0 8px;color:#fef08a;font-size:20px">आपका ऑर्डर सफलतापूर्वक दर्ज हो गया है!</h3>
+    <div id="successReceiptDetails" style="background:#ffffff;color:#164e35;padding:12px;border-radius:12px;margin:10px 0;text-align:left;font-size:13.5px;line-height:1.6"></div>
+    <div style="display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:12px">
+      <button type="button" class="success-action-button" onclick="document.getElementById('globalSuccessBanner').style.display='none';document.getElementById('customerTracking').classList.add('tracking-modal-open');" style="background:#fef3c7;color:#14532d">📦 मेरा ऑर्डर देखें</button>
+      <button type="button" class="success-action-button" onclick="document.getElementById('globalSuccessBanner').style.display='none';window.scrollTo({top:0,behavior:'smooth'});" style="background:#fff;color:#14532d">⌂ होम पर जाएँ</button>
+    </div>
+  </div>
+</div>
+
+<header id="mainHeader">
+  <button id="menuToggleButton" type="button" aria-label="मुख्य मेनू खोलें" aria-expanded="false" aria-controls="mainNavigation"><span style="font-size:18px">☰</span><span>मुख्य मेनू</span></button>
+  <h1 id="headerNurseryName">श्री नीम करोली महाराज ग्रीन नर्सरी</h1>
+  <p id="headerNurseryTagline">हरी सब्जियाँ • स्वस्थ पौधे • घर और खेत के लिए</p>
+  <p id="headerNurseryAddress">📍 मीणा की ढाणी, चारावास, झुंझुनू, राजस्थान</p>
+  <div><span class="hours-pill" id="headerNurseryHours">⏰ समय: सुबह 07:00 AM से शाम 10:00 PM</span></div>
+
+  <nav id="mainNavigation" aria-label="मुख्य नेविगेशन">
+    <a href="#mainHeader" id="homeNavLink">🏠 होम</a>
+    <a href="#about" data-info-target="about">🌿 हमारे बारे में</a>
+    <a href="#plantCare" data-info-target="plantCare">🪴 पौधों की देखभाल</a>
+    <a href="#plantTypes" data-info-target="plantTypes">🌱 पौधों के प्रकार</a>
+    <a href="#contact">📞 संपर्क</a>
+    <a href="#customerTracking" id="customerTrackingNav">📦 ऑर्डर ट्रैकिंग</a>
+    <button id="adminPanelNav" type="button">🔐 एडमिन लॉगिन</button>
+  </nav>
+</header>
+
+<main>
+  <section class="card" id="about">
+    <button type="button" onclick="window.returnToHome()" style="margin-bottom:12px">← होम पर लौटें</button>
+    <h2 id="aboutNurseryTitle">🌿 श्री नीम करोली महाराज ग्रीन नर्सरी — हमारे बारे में</h2>
+    <p><strong>हमारा परिचय:</strong> श्री नीम करोली महाराज ग्रीन नर्सरी, मीणा की ढाणी, चारावास, झुंझुनू, राजस्थान से घरों, खेतों और किचन गार्डन के लिए पौधे तथा ताज़ी सब्ज़ियाँ उपलब्ध कराती है।</p>
+  </section>
+
+  <section class="card" id="plantCare">
+    <button type="button" onclick="window.returnToHome()" style="margin-bottom:12px">← होम पर लौटें</button>
+    <h2>🪴 पौधों की देखभाल कैसे करें?</h2>
+    <p>मिट्टी में नमी जांच कर ही पानी दें, पर्याप्त धूप रखें और अच्छी जल निकासी वाले गमले या क्यारी का उपयोग करें।</p>
+  </section>
+
+  <section class="card" id="plantTypes">
+    <button type="button" onclick="window.returnToHome()" style="margin-bottom:12px">← होम पर लौटें</button>
+    <h2>🌱 हमारी नर्सरी में किस प्रकार के पौधे और सब्ज़ियाँ?</h2>
+    <p>मौसम और वर्तमान स्टॉक के अनुसार देसी व हाइब्रिड सब्ज़ियों की पौध, ताज़ी हरी सब्ज़ियाँ, तथा किराना व कोल्ड ड्रिंक्स उपलब्ध हैं।</p>
+  </section>
+
+  <div class="card" style="margin:8px 0;padding:10px">
+    <input id="storeProductSearch" type="search" placeholder="🔎 पौधा, सब्जी, केक या कोल्ड ड्रिंक खोजें…" style="margin:0">
+  </div>
+
+  <div class="store-view-tabs" id="storeViewTabs" role="tablist">
+    <button type="button" class="store-view-tab active" id="showPlantsTab">🌱 पौधे</button>
+    <button type="button" class="store-view-tab" id="showVegTab">🧺 सब्ज़ियाँ</button>
+    <button type="button" class="store-view-tab" id="showGroceryTab">🛒 किराना व केक</button>
+  </div>
+
+  <section class="card" id="viewPlantCategory">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <h2 style="margin:0">🌱 नर्सरी के पौधे</h2>
+      <small style="color:var(--muted);font-weight:700">कीमत प्रति पौधा</small>
+    </div>
+    <div id="plantOnlyList" class="plants">पौधों की सूची लोड हो रही है…</div>
+  </section>
+
+  <section class="card" id="viewVegCategory">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <h2 style="margin:0">🥬 खाने के लिए ताज़ी सब्ज़ियाँ</h2>
+      <small style="color:var(--muted);font-weight:700">किलो या ग्राम</small>
+    </div>
+    <div id="vegOnlyList" class="plants">सब्ज़ियों की सूची लोड हो रही है…</div>
+  </section>
+
+  <section class="card" id="viewGroceryCategory">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <h2 style="margin:0">🛒 किराना स्टोर, केक व कोल्ड ड्रिंक्स</h2>
+      <small style="color:var(--muted);font-weight:700">प्रति पीस / पैक</small>
+    </div>
+    <div id="groceryOnlyList" class="plants">किराना आइटम लोड हो रहे हैं…</div>
+  </section>
+
+  <!-- 🛒 शॉपिंग कार्ट व Only QR पेमेंट मॉडल -->
+  <section id="order" hidden>
+    <div class="order-modal-card">
+      <button id="closeOrderModal" type="button" style="float:right;background:#edf5e9;color:#174b2b">✕ बंद करें</button>
+      <h2 id="orderModalTitle">🛒 आपकी शॉपिंग कार्ट व ऑर्डर</h2>
+      
+      <div id="cartItemsContainer" style="margin-bottom:14px;background:#f8faf6;padding:12px;border-radius:12px;border:1px solid #dbe7d7">
+        <p style="margin:0;font-size:14px;color:var(--muted)">कार्ट खाली है।</p>
+      </div>
+
+      <form id="orderForm">
+        <div class="status">
+          <div>उत्पाद कुल मूल्य: <strong id="plantAmountDisplay">₹0.00</strong></div>
+          <div id="discountRowDisplay" style="display:none;color:#b45309">विशेष छूट: <strong id="discountAmountDisplay">-₹0.00</strong></div>
+          <div>डिलीवरी चार्ज: <strong id="deliveryAmountDisplay">जाँच बाकी</strong></div>
+          <div style="font-size:16px;margin-top:6px">कुल भुगतान: <strong id="grandTotalDisplay">जाँच बाकी</strong></div>
+        </div>
+
+        <div class="status" style="margin-top:10px">
+          <h3>📍 डिलीवरी विवरण</h3>
+          <label>ग्राहक का नाम *</label><input id="customer" type="text" required placeholder="पूरा नाम">
+          <label>मोबाइल नंबर *</label><input id="phone" type="tel" required placeholder="10 अंकों का मोबाइल">
+          <label>गाँव / ढाणी *</label><input id="village" type="text" required placeholder="गाँव / ढाणी">
+          <label>पूरा पता *</label><textarea id="address" rows="2" required placeholder="मकान / गली / लैंडमार्क"></textarea>
+          <button id="locationButton" type="button" disabled style="width:100%;opacity:.55;cursor:not-allowed">🔒 पहले डिलीवरी विवरण भरें</button>
+          <div id="locationStatus" class="status" style="font-size:13px">लोकेशन मिलने पर डिलीवरी जाँची जाएगी।</div>
+          <div id="deliveryEstimate" class="status" style="display:none"></div>
+        </div>
+
+        <!-- Only QR Payment Box (बिना 'UPI से भुगतान करें' बटन के) -->
+        <div id="bharatpePaymentBox" class="status" style="display:none;text-align:center;background:#f0fdf4;border:2px solid #22c55e">
+          <h3 style="margin-top:0;color:#14532d">📱 केवल QR कोड से भुगतान करें</h3>
+          <p id="bharatpeTotalAmount" style="font-size:20px;font-weight:900;color:#15803d;margin:6px 0"></p>
+          <div style="max-width:340px;margin:10px auto 14px;padding:10px;background:#fff;border:1px solid #d1d5db;border-radius:16px;box-shadow:0 4px 14px rgba(0,0,0,.08)">
+            <img id="bharatpeNurseryQr" src="data:image/webp;base64,UklGRjqKAABXRUJQVlA4IC6KAACw3gKdASqEA0sDPjEYikOiIaKSOPVsKAMEs7d79b2HzU/8LWALrz9F5nuZ5n9xfm/yU/KH5n+U+4Pzz3x/tn7M/cphc5Z8zXzT9r/0H+F/cT/M//////dj/jf9P2qfq//j+4b+lX+C/qv+F/4X+H//////MPqH8zn9P/v/6++6p/2v3D9/H999Qv+s/5H/r9k76GP7lem3+4fw/ftb+0/ubf3T/x6yh8N/rf9L/tX90/tf7lfOr47+6f1n+6/4v+7f2r/jf5T3v/EvrP7V+O39o/1f+Q6ovaP/X/GT3T/kn1r+2f2X/H/4n++f+7/MfMv+U/wX+S/5X+T/cb4R+QX8P+Rf+T/7f0F/jn8n/sf9l/Xr+4f+v/A8r7qfmEerP0H/Mf4P/L/+r+++nR/p/5b1a/S/8F/q/8N+Vv2A/y7+jf5v+8/vh/fP/////jd8Xn85/5fYH/ov+K/+X+k/ND6Zv63/uf5n/Rf87/R///5G/l3+e/8H+P/0H/A/yn///536Lfy7+w/7b/B/57/e/4P///+jmwilTs9OaAEynZ6c0AJlOz05oATKdnpzQAmU7PTmgBMp2enNACZTs9OaAEynZ6c0AJlOz05oATKdnpzQAmU6OWTIiB2Hz+Hj+7teaACR7sI6fzkP7+UHMYsAfPYVq2fX/+RM0biYpnuEHuxudnuutNPmUA4olwsacg3sej+cB/TnW+A6OFAKp/WLyKMoiWVmBscKAcxqb+Obo33Baxbn0P+OAyDr90oEYSO1HgwHP2vIWXP2lSKl5inMOfUm8OtDA9c2gdB7LjzTDFivt/SMEo6/Cm61EMqW2zk/NrXlrokVAYBXvU1rGnSINp0H90FvHOoDrEXkQpjKwFoawf6QL/WJGj6rShjs8qIKl3Y36NpAbmGTGcMghDX3U/N4NHZhiIBIoSBCd0SvMnJfnSDuIe4wljIdNA/HcGt1Y0iyWJg7dTNRbCCxORC7Kx8hnExycQVNZna9jNz1ixm3EUViX71cfkAe+bJsTOd+g/KkW3t0A0b1ZD3NfPLA1deRn5vgkPG8Yqs6qy6vAt+r/3QZxd78BfPUHXvICaDf7wPZELAsgrn0aRIzHFdql9JXZQqers0Slikq56xIdZLtdsZhqczl4NiXZjq4s6RfaRK32tlp0QeoApxic0sskMQO8+ayL6pnLQcliRcCS3b2Ri1izrpMfEUgMBi+bOK2mpYBLEy6koZDbqBLxBYMTtT1rkzHnEjkgTc2OAgkVsVhP1+ZNX9iVuNA1b0UPIZjHop9ZNV4jDzI/CCDqkjMjm6CyxWp5YFtX7GAEiPOvcHnH4jE+/7SjSyZqfLyJDMuaRtviMT9q600iXzU/JwQ3cRdA53/JniVAL5YISBkYdfkwKizU78TGpnWeIAmdh/C/Y6d+VbH/DtmCLxeYNdlKZZuxyrTVU13t2Ye32DglL+YGp+RuC2Mb2bG9bH7lqlF1DSVUMC0zK7p0/wjuQRAMwuAcfeGDsMrILmCby6AMIBoQqxlXQqyIAFcJVKPQ1srkkN0fDM3JkIZFK7cyYlBHLcGyeSNHE3v7iukWEdOcbeIg//kLDgsZI8zFhdqXWZwCg3Z6dMTCuaYvQFMondYmZGSWswR/HnG3N2WgcgeUBfoKepHvyI9v0dADKAcy0DY4UA5loGxwoBzLQNjhQDmWgbHCgHMtA2OFAOZaBscKAcy0DY4UA5loGxwoBzLQNjhQDmWgbHCgHMtA2OFAOZaBscKAcy0DY4UA5loGxwoBzLQNjhQDmQlRbsYTTz8QerV2zHM+INHJdO6LVq7ZjmfEGjkundFq1dsxzPiDRyXTui1au2Y5nw9CE4UiEzTTYE1MnNACZTs9OPEXYr8ReAyMFz+qSI1Jkcl3KW+7X/D5HM6LVq7ZjmfEGjkunfNHM+N1otWrtmOZ8QaOS6d0XmDsa0kNTjazC0UEtRwoBzLQNeBuVyuRz5+zxGp4AJlOz05oATKdnpzQAmU7PTmf/6EfufDnwtLYXfkAGgBMp2enJBgDkOA7pO7vNACZTs9OaAEynZ6c0AJlOz05oARzUnyzjdSGjmUA5loGxwEs+mADBlAOZaBscKAcy0DY4UA5loGxvpccnHjylnpzQAmU6ZVnEaDmWgbHCgHMtA2OFAOZaBscKAcxQjVGOJMhDZ6c0AJkADKGH0AMoBzLQNjhQDmWOMNnpzQAmU5wHXh9lEhDZ6c0AJkADKGHz7+dIdKyxR8K1uxC9bs1sL36+jOHK0QaiemKRDCbi4RpB1rKPftmBJ3LbcjlggbFMSE0fRQHXON3XdaKVBW2O2Co3ImfnSR0ky4IS9jKuLLJRDxrimGq4QoojfOkMDLOTNoBcJ9u6SlCROZQDmWgbHASz6YAMAvyTPnZ7GcaTNW4rpYl69f5NfbSP1qk27iH1aH2pX/luKmkfFPbz8JEDrMl/CzT6kV2ohuVDmc3TE0yDQ1YOpp+9Da2Pnyt0w24QHyzijEWg90m+Dy2RBPspnyx4iBOvsVlWdlXyj0Sc8BMYd0Nb8g2WgbHCgHMfAXSuYMDpSgJysEhS2cI0pQGx7tMuQNwyaVZh/Mbhqds8TdZJbAkJUc0fPCW4+MO6nW/52xrkTv4co1HAjxD6U/2IM+E8SKlxv7DRP7T28ZyQVoZKrO9O8YrT1G+lxycePKWenNACZTplWcRoOQhS2G9tORveVjNjIZ88zkFpUJUdr+MXJC4HSrZmP2f8BQ3ktBOI3O9/ndH3WYQRQih3hPpUrq+vJnKRlDageJfxjFj2HQLVPCIXEKW5OvRIbsCx8lwS5o8dTHSqcIQfvAE3vaFzUC34WtBnXdmeo30uOTjx5Sz05oATKdMqziNBxgbuZfmV0T7021HJzFJoZSd0f6ALt8182pqF+PuvvXaeEeFo5mCjpFwYHMwQrPLyGoQm9D2Y02o4EUp3jaGgYGm4sq85pKcuwzNtPIBRx5ZiD35lRwjt9YmIrZw0xmsjqjw4oOKTAB1/zYBzLQNjhP3QSHZifjVY0zrqabXHs8SWulTLsASlMo4/Lv4v4QTqeLNoc05s04MJhGXopIBrjQdsMGD76O6xbOGTkOpl8l+vVe5AM4ko7UaOBUErjpV1pMTfyduFi5rT45izq3hulu73PF8Xnmkc+9T702WD3jKShecVYpYE8eT5OYhnjtGTZF0CcFaBq/5I9r9GPoAZQDmWfOgP/WUAsrtb4Q8klmKpa2Wgnw1PhtKkbqy//daCRX5xKSwMVXV7QKQUvttovwokUPq4dpv9pSvOoV0dQpHfpddfbUUp+kQqBhc0q9o0oG61Nd4SCNVJEsWZNgLFF5syGlOTDVNyfbukpQkTmUA5loGxwEs+mAC/2IaWR/8rQ7fgPNxsZXvSCKaVPqaN7sAMxy9YTPU0jWH94FPsxHZiAHmCuwM+AHDGi7LWz1KPU8NQrHuUYUmO9llpWnk99RAu/bs6yVFJXdChA7lFjsiWEU5FJ/7jpq6ndgjVK6xxdfeCipi3ATBf8rZy28nDeBBA54eeXFFTFT5FJbwjaN9Ljk48eUs9OaAEynTKs4jQcZErw2HUfvET86PV2tbXEESCalCX4stb5sO7dAEvgOvco5U07QaJ69WKwPurnHSB1/vY+RfRxCO/tPPg0+64R0rWWYTPC0OOWww3Aw7F78iUPRvH4TIgQvcJZr3WOFNieX6n6z4xP8sw0d8+IHumu7SMdWPPfn7g9qL3P/NBO6XVT6AMoBzLQLkn+9qAVXNIfoCzSVpJFV8lZ2Dq8kY6peVySMUlJXCCsDmjNR+dV+HJAjCD3KgUbamrmh2ZGB/XyS8lFShILCebV1gw5v4V8XTlGFqqnelPFySW7wVzFCCgRYohsLrXveVsT3skxJJlrVzYu+6EBdsfXy8FxPl9LXSep2U0E7pdVPoAygHMtAuSf72oBd0AQGScT2n7dlrWMjyyKG9S3mte/6BkYN9VRFkJb3WtNvSGVDK83mqopu/W0s+XGCB6MEDKnsDVdfMNzQiBVeShs33giuzoadSDFgylDkyiAN0mz7BAjOt/4uc+jxJ2zW7wpWhFGT7C3jPdPHy8+M3Wu7PxINvoKFmpOAl1o5Iu8f7w5MUBgygHMsSiywc//ocbM05GEqa4SFJLpvbgwFiXgvHs4xHAPFii+UqHneB+MlYhzoRcRCSQS6ukdPGagSaTf65X1O1vLVEEAceuwP7/LaCqfFTqmnQsgniVSCQ67abKz2qyxn0JZBfwEG2MimGLigE7QgT9O7WNvWD6XGXMmF8e34+wNyGc32o4UA5loFyT/e1AOPNkdKl0SJv92C7oUD1bqXlJhI2cAjtYLMffxbMhjDqPlzS0N5CccPR8QaINU2HAI8yOF1J2YIHUREReVRcKJq+D76OL+83umAfTuJrIEZAbCGVETPDQBUGmDTEiCxnr5xWd/MuVEU+1qG3+yFc7M0lFb/DgNwASjwT6l3j/eHJigMGUA5liUWWDn/92W0QW/tAAwEe4J0p9bg+qugt9WbBakKEBOJE1X6m3lWVc/b6+jxiJw6zram/ivNRiXuJuErf6nEWcadI+M50Fk9yUNmMTpovca91XTdvDjWBv9l9mhupqAHM8KRpUqpHSgks9wv7HAeYwhEugZ4IiTpj0sIR/3C12gBMp2enMv04a1zNU6UWIr8cJbqVHCMgY/1dfZhWwWS97agNiJB8ezn+tUIhecHIe4dw51LgwsWhZxDj3xI0pTn/HawDP550Nt/q78OiIfS7nhgQMLJa9imrbyGCmxJ7PD4bNgFEQG8Z4wWx5kiZrGur5q/cOEM8EO54FPf4I4cYKLaj+sOGymcDAqvAH7engoDBlAOY+AulcwZKl40HgWzQ6ecsQWyuZ91x6nLDnrBVZAP+myjXHnFg4MmXsCBzmLg7AESZTd7Oc7JUOlHQXODgCH99gWOmHoQdOi8XNMYg6c6nyJpuA/Dp+xbueY24r9oAZHTKsOrs0qr0GV/ADqIVgFrkXgAjWCEBDJQNJhsvw56c0AJlOzIV+tB5jLF0i6bNWGQiTrKV1r5fed+8tDOErfltZzrFdwHzTvv21mjaDmaDTpBZIOId3/basD5apIJG3xkhHm1Ncy23RRevR4+ibshzNNW+MXU9dTBHOOOPPk/G9ixkR0+YXMKy/yjbGa5T4I6o326/g35oATKdnpj8O+BLPcpc/9AEDjbvOCdoEx++BXFvQQBDzwrRAM4lDBPFhKYZwrQtJQpbIjo0hPQO1MFGJLeZHxC0OoKewqp5iMHiSL/hv5vt3g1NO3vpzmXQPWzxIliopiT475QCM9o6vP5x5f/CqAWqyGmRv7XJvJa9XiM/VpqkkKuGE3pe8FZfbOiE2VfXJ++NGpu092f/vkZpdCGz05oASa6CToMldtPymPb3tInI972hWoqX7+AiZTRCkV8SJIZibuX0I41ZNaPLXzHVzTfoOHWPTEYMzP2/qWhj/KxjiwOMjLQhFNhuE9IBTDLc2F+2LMcLzhsIvakvD6zhe0atXSpb++XRwLBENWcxh9fXeNCqSVsHv1/3wzUSHcLZ4jr+DfmgBMp2emPw74Es9pY7NATH/x8OvKqOiNNDnTw9GOlRdjh/Xh3luqYfPn0iqB9n/R96IeYXd3A3ltaL5BUZosioSg322x672w2KCI+KA1td9DSrxjVV9INID6k5h6F0iZURnlVQMnpa5W6k0wi1QEb9TiJo9nc/3c4VKvMu3kk9lAOZaBscBLPpgAv45Yw+e+rxao/3GNVfAYuddj8VLK3pIY6ys7CcuJkb4/DOE89nQOnk4lcvjObXg6KYLH8p+x58LE5saDaf9KLlU6RDP/RVyoYg1+bGZMN1EdvuMaeT5zAOwl101wmSqMiSsOU1V0iABFXYTK9LP5GU7PTmgBMgAZQw+fhIhuTlH9k71panHYuOdi2A1TAZt6mVxVZ+jhDc/GT1/ViUD9Q+kT2PzvEC3LO+twFy2q6YeXeiCxQaO2nHXt/j73p+kP5C2oudNSAuz464PIPt4+DqS2+YOKk8byqDW37j9ZIGGUOKx/+7KHa2gCqS/bUcKAcy0C5J/vagFRZIw/itmTtq5jtVODF1VjxkscsumwlQu5cIs1E8s6hkptBJTJOv3ar//2zINxY0IFzw2EQiFGXxt3DAWVzTPWSTj3jm+mpLkdwN+0sulNT6Re8jrtCuFs3D75I4DiiOPD8VGRTWDCKT4pTVVch04+wb6IMoBzLQNjLyQk0IaKvsgBnyrDgfVHM/BZTKyNSuhsJw4PilbZpPM8UbglBySF9lZXYvHnnapoJfFgx1XJ/YR9uSEwNKXY//QOrBnIptzE0EN2gjm5edxRN78dorIiknAd1ILnxgOeQ4MV3tcqEMzoHdKASzplbAKu80c+t8BnwZQDmWgbGXkhJoQ0KV0uVa8MhSI0oQOnBQxMxYUZZRfbwf00//w3txWJkqZjQ/76ttKbqVYR8Zuv/qJMADI0QvbfzXiJA9xKGTSDQ32sV76WEjfONG/wS3DesL3/wgXEnqKyjXwIserIEQpQBp++944JXT/98jNLoQ2enNACTXQSdBkw+fTa3MCkJO79ydPW/roxa1XuE/9leyBUNoEP99noGE5lqJJ+CGQ4bCsKhD8wD28a/W7X/uAV9f8PaTioAYP7Qrk9SgdaamieIdXtFae8GiYqS2l5AA4V04Q2ny33NonXq414gcBCMDgwxXAyUDSnztACZTs9OTvabsxP15jK0ikfd4GjmuLxDCHcSM77/SGKZj1LTs3owXZ+y108a/wg+InZWWOUUCeV8NphVQsAxbOaWfgrD7g2o+LFBdUdNueiuVsl+utOw1A7o0Cyv8WbgLszsYCuUpYo97fTVcLcFCsHOc4GRWp9Av13+9xA//fIzS6ENnpzQAk10EnQZMPl2vV67Wc9jZhJ7rH+9Qr9uAEV06N1GiXbLm027YluiJTS1KAuT0LrBJcBCGbNTyxjnU+OrzjqD54PGEZmyQqEeC7a9X1LqPd4uQDLCnG3GywlVa9ZwPNHqruYJDkQU+mhpMtUMQ4xg4UyvopjiYl7n6Zp+fW+Az4MoBzLQNjLyQk0IZ7H4HLFvziRHIl9Ow0QME0s2n1VHx+TSDU78WeTYQUW4V3E+arPdC5hvPU2IxBodQACoTL+N7DbYnyLXpi9OSsWvRfZ6kAe/dpTjS5j0iIJVgqsC6NlwKcq8mO1FnViIsGWI7D+ings62CZSCDk6X0dADKAcx8BdK5gygHMtA2OFAOZaBscKAcy0DY4SgaU+doATKdnpyd7TdmKAwZQDmWgbHCgHMtA2OFAOZaBrGVPfF6c0AJlOzIV+tB5loGxwoBzLQNjhQDmWgbHCgHMr0s/kZTs9OaAExqMbJ9AcT4roUUx8M0DY4UA5loGxwoBzLQNjhQDmWgaupEoNKUIp7/Lv61CZTs9OaAD0hczONSKDlOmq0Mnj5+MKfAVJddOzXZICHwtsAHWICHwtsAHWICHwtsAHWICHwtsAHWICHwtsAHWICHwtsAHVj2vPUU5TWJQiL3b9n/bcdDZ6c0AJkMNEk7bnHrx48VRizTl802SXTui1au2Y5nxBo5Lp3RatXbMcz4g0cl07otWrtmOZ8QaOS6dzpKWOmV/Dehcxvp/ywAygHMtA2ODY8vtRo/VRc54OTk+5+ubQVBuUoLXz50Y/q8EPgFF6vBEY9z+UjNTVmBU3S+FDJ2WPtec8Aobsfc1HUI//s4Er5xtBUG5SgtfAaCw+AUXq8EoWPtec8Aobsfax4djt6z+xcc7TP+bCnXAYMoBzLQNjhmIt3DwQ8kSYFC0AoWgFC0AoWgFC0AoWf/OgBlAOYkAA/v/3AwAAAAAACqXh4bt9cM0RsrKh2zxXrptzJipiwF4GVbg+8E78Lf+/tqwMVjx2E7VUbKg8Ud5SZoGHwNUMSM4VF42HG7iggjz9EPV7HSso8igxNMH3lULJ3ROdVwyFvJbxvq8hktqVSSkOcRe3vfAyzTrCOZ4Bd+OFTzXuDPvPV/9NrfJouZeFO1HiWQ4x4TXKlgmqSuVWUCGROyWS7j7CZoxOzWWBXwsthiRO6+1Jw+RAE625pabXBzk3sULl1LHGwoZu4zj0nA1zcTS40kPF2L2orIGEfWfo2zPQHM67uFXnoCUHHZ+1ZIFiWw+WioLOtcjh1CIQvF7JsGHVAYMVcy0h5LVV0ioskX7wmz7jKLUhQBKal4HOyXWi8HSczFxImP8/544pZafcXijwPdRmVy1LpsrQKSrLlrZNZyGz2FaSoilYjvnj7KcWDlXj6Ln/3cGe9txacAACOw3/gWTGQGexdYA2x8DFfxgZXK82RNQgqH3J6+18tagc1oXz71UWDzV+DFdopSzMnA9T404sc5TR6owerLXVIzAvtw8ywia2u43DM9Q2HdWl7iMZoTqBthoKdoUyaJ9hJUE9QAMmIKanMUthLrgnCjuozj4h5Ab3QZ61YDPVgXG8N2jjRoeNYJSOttECm8CeKKwzhj+5m27+kzbIm982vIFHyPSI13x2JILZXZYHQ7nH1c0/iqLbSP7bJTWbQBM/2mIOgo5siSHDezMyc8HOSei+8DfGRsj7l20bHUq9jQpFLJCtdyKr6qAYEEebuvQp4rYHhR9EswGjka8a5AqnZMjyWuixvr50RR47UBgup3G0NSYMqss7u9W4jjtQe7VYa+C6duQxXV8FU5AbSQKEjuMvSkN9ur6B+EeMXKm+6FGnGUjeYex23QiFvl7TZ1SpFpkYWelKgM6QkY1E7sxJYH93lTAeW86bvnT7luTcREuir0ZLL33cyp1xFTqa6XqJg/mVkH+ybWN6cBScKLyBCFTJ0KR7/y5TcYS7Ai1xtq8xcjxjCy8u1+qTpN8SjsFsHE88+mJ9QI465JNgxq63w25IqVBgLiINcneMbYw/49VKhR/QlQqS+H7WVzmMPyQ0xQatFISMwDoDlgImTbXoIFKnnQgM1wwvTUvf2Q/ZeFz2l4QZ2PwE/FxNuJPM5G2wSe1wUqpK+JkBC0g37Jh2heZNsx8lhEfult2xAccgu4GLvnIW8ETS5XHygVK012aVXH+SM2t0DYxUw85GSO+3Vn74DRjNpaP7ZknRy0mzIXjgl5CJEzXB8OhD3goqFpxnVLgotz2fMFJxFExDbrw++S+94bHTTgAFkPDW31ptihuxF85ekD5SJEI0R3klNGp2p1yyh8tExCT0s6tzJiWVIg9j7LRKDjDc2oQthEhUIiX/8SdZ+O7gxvCQBdRQ59T+maQghvIiNrIXDbmEgmIg/3EOIBghXk2ZVfmJTUEL1x9y+GbhC3BvEjmqzE0pYyT4e+23EyDHHbkH66y1fWx+FhLjzO2qlrpYVesmL0TllgZHKi99skTbhdZ2BiEOEDhl/Bf8Hn8jtFuxUVoJCKGSr9W1Qd2sNfuzak+OXnh/aikf/NYwfjp9k7K3qFmlv+tYDB/SWXP9RtzUzHmil5aXnizhaf/v6bipxjKfdwHc8vdhNIaWVQbPeiIC3MtinzSReT8ndyu0lUqKL89yf9BcNkRFQYcvl65ugrljm0YKMWB2P4eG+Hq0t7HsiSnmMECI2RvXXbLVQs3Hdh1TzK5IhdEKL42xdnOpnMZXPRvnScnZPfQVzcQ/HIXXYYQZUIE0yJSzCiEcwZVO72TLy2SsViP3pMIIZ608LbmTHzgyAP4dcmhmWe+EJbkmbujIEU6js6tcL5/sd/ak8mwMROJ6UqUYWJG93QP6hJHd9OKoFRvYQa0eSDkGLTOdnN8xi0HtZxnSKgSlLs5yR8P6qeydFmzNfCa0mHudMzcq49PWs+EzfeRt8ryw/7gHqyqUaZ/KX4f2Lk8LBWxXJEEdCnUfUDirATEtmYs6URPeJvmF0EpBwKvtBNQHGt/hNsMauGJEMZfhKmgFVjS6baeTF7baHQDrG905Xm7MxGisyfYMY+YCsm2SlWE/sXikz+KQC3q3/TIgWB/gbcm1xxQm+tBxi/3VOAZIlR7HYsJjaoOYGWrulFjXuEebNj8tXJmCTlF/j10V73C3wFQ7ytCQV/3ZLHiWbQpdJnQwRADlFYbBKqBuulYLTHku09r+v6D2DAyIyLARnlW3BegRr8dqtf2aYq1Wb2ZB9bYPd9wcLc+PWtGm++B9fWUsWMwDnIYi2KWOXz47hM6orivf8sWwRs1X2fYaHDzQEHcBhtWaIrLG/iRRGNjlJQcwzAcrd4//j+kUJXCQQWkfVcYvXP42IAFG4SZxxmeyS0hyhB2lQI7imp1SuzKRcvGV1h3IOWT83upEi/5RIbkLX/cr4kaSe12Kl4ysPq311/oN7gZbBAmWTHTKpWppL2WFXsuSEcDesS0JEqzV0wP+XP88oP5mngqwPOruQe2pEUoKcKBtWX38T5alrg7z9N8Y485AyFD3j4lknIKS7ufX0NUhWu5kqhxjM9gH3Oh6XxeRUr2uW6HZTVrEuAZhUBuAUCCqzxAMqGxax9XhWJ5Gv40S5A5cY0Gbjj33ACH2h8PlcmhjJYNdwt/ULbZ+0WEWGSstrWunGCxBS5nh3q9EtK3+FYgIvkylSMl+PnWMGn15tjrm6xK2oCbPFl+Yaqm+iNuPuU33T9Ca+BKfR1gEh7VWAW6ipE54PT32/V/xoTNUbDp1kYLoqoj11MsyNc/bf1li5xpGOvigg+8LAPzcHQcg8xnShAQXxGBEj/M2Si0AOZzDCdEuEyjHcFFLlAKHx3b2QKb2rFZKEfg2UtqCK36+nUhUhXwSRIbxbJF6eo/Jg2D2nTMp8F44q50+Vh52OqaY76MqAlFH2LPp2qRWpDOnfkQXpbbJayCsgx71VQF0skNgxYqii1UOt7OmJl8ORE+7dqiEHhV0zU63Rwwk2U4JfRoV9hLa3/Qm3DCHJZOyETL5sDgr6/eVUxG66pqGrj2mVDwX7PtC2Kg/0HhZ6OKrGcGJoVxwO9bi7mIDkqjE/O2mxc3XFEonzb9Bh7OLttlthNNCJA2WXsv0vPUKLCNrMgI5DNmOccqKP+bAl9pgyG1qgTWAU5ScP1R36LBANqYnKKGRvALVuoJnI/abf2GHW/ymqZfWuwKPJWPb+BUaMm1HWUBSoC+tuMBf/XuhZIBbG+MNCWdEv1svLB4EeZzCKaHPqwE7e90XFi4+bDNkHIFPF8mz40e3atiCHveX7KXMDd8q3Tcn1tRqg76AgM2ExViThucPfMcDJh2EvFwa6jROBSp6Z9JL9TjfT1lq0w5Jq0to7pe4KU7q4HDwjqIOOXROO88SPvxQGZteuXky94DwVqYHzbu73tsI1l8+n2RWWawviVF4LqWhkotdUu/srM4IwzG+pQFOmlOguILHgx4U6Ph7UmblbA4o+psw4uz3IX1412FR/rV13+S+DOm+jBv86Zc6sDyeMjM+56bG3QFw+m8VI5rH3Xd2AtIjanDWpE6gC2UheYLb2SlKGYfQSZmDUKW/a+NVO9bfHeU8EgrYL3ZBXeip0C7X55IUaVNo3yX1kaVf7L1S01dqBms0QjsCZVakiZBEsev4R1S1IQS27IJ3LAErmWsx2j18DJy+lxVOS+UUOd3G18cEStuvfhl9jGbG+ZhU5JZsqfZzcv16U3nTuKP2XntKpAQ30W21Spxj+ijM//ZAnRUQMhPWiHaD5VjaWrAOE9iwor4eUlK2Lx3V5HoSpqQMvDFwYW1pywzc6ge9qTUHNLqFQOz2md4a4nWTq+PJG3ljeJxsQ6XBEVa4XDuGSJpwHkq4FXTSGU4ptk4Vq6RiGMr4msoQWii1Amj3xPV1zWzKPPxcF8PU4aSpbzRMgBbK+yFBl+/qYeiMfteVYPej6uYG+I2D+3XzxGOpSN20BRLkzGNYHWAk63yzh4VZSkBTW2HNHtDAsyZyCvtlTeW5IXUnnyDZ6tlzyr5ipTC+ncZH63ULlZ9GkhDjZwnwO7hZt7YZtPMmXC0cxZ4WP90L7ExItAmA33m1wWJoPLhqtmWuTVvahYZEVZxrkq5JWCKAVjLg2c0cM9Nz4ltg0l4SgzWEJbP9UFiF8I8WDw5uQMTWlvgwSqVXkBTTxVy2asB+p37zE3oI/PVdR3cPWktmHiG1TuELx2sdxgBjDHzjg3nWSzmwJgFnzLJicKsXUsHaKGGNZ7dH1ubUKjUIhxk0+vpBUy+MI67xHWfp+YQ/h9lJ8wKGzKn5OCdQmR+ASIIvbVHsO2S09d4eWDhujRykPne22QwcVte5HCXjCXKX5SJaRF5OM+JX+pSDO+54C5KQaZrNce8zp1/6dxtLjubfh/qvobFqnWhtwXQYct6tzZGoDiJ3iXVYdTO0bRIPYDEFk3UvTJ3j+bmLoiFj7sfD9CjbRA5kWE41Ma1glacwxlKeyYbG8/HtCjMjWPgFky16PvilrONjpw1bM+PqSsuSFVXU3aKx1R8UYMtQKfpHnYnlnOikhNKn/XpKVrtJTH5QLF9eQ/Puy6gg3wiFsQjhpab+B2GE1FUBqM8Tbw9FM8s7X+7nketTP0ZYOQwFR6FwfKIsRcsyiWIz99hc47aA7HA1xW8peb8YMoB9yzzLbX/LLCAI5rRNJJhotsqPH/IUyz/f+Ifp2kl01EC5zHzGTIeWqBJWm2IK5faTu6juHQ9phJmvCadtfm8GpfMuiXWFwN/3/30zjPJdRHfza/PnWSzOHoUel29e1I0gw6JzJfCUTjahOv2qBzmZeIUd1698dDzBZwMBYiPt9fdfLrOGghcNokIjdZTUBl8rOYW7BCRcMbrZR7pfNvekt9bv1wHjZrIHwD2aWKRnr//9JfwgCOv07IMef5Pmf8xQeT/5laI0ajRr/4xrWb9kad3fo5TPudSE1Ahh/Il1gua79/yUWlA066ZpdXXy2fE1wBIwRDpZTn7m0o3J1spPgzQVcJF1MKxAkcO5HmstBuoHw2hyvJKM4ZPKKQAxU9uomcEpzpTsZjtCZ6Wc+elAO6yBE1w8LMtFX+w1qZMjuLuzpRG9AjIUL8Ld5y+gWpVOsdjcRJkq2mZUfhnriIsAbrMW/2k5vZNJ8c6R3G+OYa1JV9r328tUuMpbHrvdXWtX4FrhN5Qw3Y/pOk8SM3pTiqbsuXHrxpcGShsWRaACFoO7OTfkAt38SXjZrYQPArGR33Hi2pfl66OaSVu/IU2W8Ol/8TodgSTDeJcJQE74YxTZys3+2qkyWzq+uklzs7NqHK71iYoN5Ki3tp5O/Pw+iSTEf2bxfyHLjoKDVXR8iTOyZ3lq0P1TjJ8xM7HFe5vuVmuQ1FVWUSbo6RGK89W1gnlwP5iT6bqGHBZxtc+iPMxdKs90/zDE9PU/t5jHw+ywUigaIY6AAeYlMH5diW6Du8M4iNgox5BHG0RThUALIG97RJMKj/Y1jNdqlqrqx8n7axeA+vWyX6qQeWHMLkZ+rFTKM8eezOk0HjqrATL4HiEKi61IN2PMwAmu3Ohai2YkYJvrB/Np+vPuWdwkTzo4yUfr3x2VA8c9sedBqpoo5phdthVcqkYkG1mTOe0I+Em5LeFtc4uH448r6R7oYGf9boitjTEA3EGgXjy23RhocsxTIalZlRnFTb5cILEcKeqJZ8TrW2fBMA67ANdzB0UTwAGvSQXm0adEtUovnN7fMtOuHZCHQlZMv+mARSCZ7apd+HSjhCJ9RjuHqztO7Roa+1iW1DysFKPqAVHTX8QV0lXGx8yHqcxH5sd4xHBUnjFsAwleNkX+Z4n/8UY+42WOMpYf2ciT1CHRU+ZBpAy+z83ZdKf9pPJkjJL0/taT90U8A+8iAfYMgJeeX17D6OLttyZrh19ablrpf8uCGe0B9V6PhiaGng9xpfZyy6JgmQmiFhspE+U5+paFFzA9LtbwbbFOcmgjV5ylYqY8piD9FglSFnc52PZJmBzTPD9kty+WnxlE95VSQPTB9llWuDU4C9EAUsB5bCSJiYWmR6AC33x5nvfpNBsVz6NkPV1H1DpJ6tq1X8Z1lYUGDYyrZpdz/m8Kwsuvj7tDE1zGIPJdQLp/2NyUx3GzjOd7BrKSQGvWVpKryMIjHOzBqqts2i6A2FsA7xx0SjOZBJPEL3aQ7eC8lOThyaWPqB9L0yGm6iZ+xm1R6JchprSyWolyatScosU0QACFM3y5Rmq3LTeNxMeKn1boWSXBfSZRIK/4bEADJ0xNks27vmSw4aqg5iSUAsPh6ItSCale3NNcMGoVvTJXhnz2XHqK9GrMT4nXSPvK9XFrsah7UeSvnaGt1FQvJ7lfTlRxEf/jx3Pu9pd6eB64p95/Rg5eoOePXLtR3Uie5z2d8QXmqTlNHkFtrJIyVbTd//qg6FZGMKN4gY6cFbaVGb0li1vmp2jTzxl4xfuMS9cSCuS3EAalUxBde6NWae3OZ6KPjJhORS6W9fLX0ODnz+VHXLN/5HnZ+U/lJKJOjXtxEfeb0lp5FcVBrsq28ghPXlpH+53w0HnyO27aEd2gZuxXh155Nsoy+Cn1BMPwz6bu5kqVqfeRZKZzkFTzjawBvaFppScF5Km4+3NLChSDFJjPeiLiK5hfO2r5K27FnGxGNospI/Amim3vB5vKyttr2PPKuNw2kr4W+4WDT8qxdlEkstgNyJGLVgRxzybb6ihB26fEHJ6EGGIHJGwVJHQqLCs8HX087F+UbOnGF8PCcfYIb3xmC9DP1bYLf5MQ504k6kTkhH+cLKQrhJYPJKR2fddjKYfmDuuEGZNi+CcJuZ7jgkZJQjGHTJdJZ7jJc+Xxl/mH8JLKBMvkYQv8rGV2Z5fbgWu/unmNDvNkZGJyliA3LBy1USk/Rjx5XiG5Bhx8oC3qx6eNaIIGw9pKKMK6K3RLRacdKpa67EoOyVqmsBU3NE7Xf68ZQ11E/nBlG0bJdQf4n+MfEoqh9pBF115iqIUY1hwJZMWRH3YAfNIN8YMgOtYkDFJ1XCQvVfMhbfNC/DkNrWSLQ4pruCD4uLCZG8aVQVfiR5eP9fM5zLfaGDtwqQfk8WK2lv5L2MUEzF1u448VbftTbjzy9rfUvJMFa9d/+lAKGFg1eoFjvct8kXPqJvFm0hK545CgRdhqBvekbH3JG9UsqqPgAZc2rAVn84ki4iGlaxb9FXTojq8ONpdTGQpoKDRv2fi/7LIcwm9gtISQ3nnclxWgcZiVbjSgFaNcvyAYL3oprof9S3uSgiSjbGPV/co+X7nZO640zwbm8eF5qvkVkStDnDzxk/V5/FhnILt/JTdn7Xs2zovH3GuR1VgiJaxc8nxYtxBzIZitO9B04g7uHVbXmyzfpfkCa0+nuykGXiQ254c0DPg38KqnRAY/jxx0aWCJLv2vrNc5c1hjMzwuxwZ5MtSTrQ3xAPX2VJybWJsJ+t85ejHOrhlGQch5DOWOwS/K88ywenP4mWcc0Jtl4fKc5JCdgD/7AjqnAdEQkEMnFTFNrH/PKO6E8qxwREYUvIMhEiPlZ5+2FY7BkWHNRaNIq204pTF2FuQ8Rqlcdk6Sl9qwP1eUyrwPw/+Bf+yt/vl//crf+vd//u+z/vrNy1hYQnCNOv6IHBXd//+iUveR5MWoy8bvEvkS+1mIkIg/tU/CXPjFXKO/+V4+zZFdq8mz1uzwfKioTeMqrozMUYurmZrt31ylGPLo3LMBcpfpKnRVdVzcssX6Hi73dZxqdXtT2F8yLcx8C/1A6K/NG0bbuW9GM/t7MDYm/kptw5b3Nv2icnne9noN43KJFGi1/RgEKrSms+WpVqpEz1vP9t7an3s/WFUMz+haOyv3s4hJocUL/TGVLlYoQq3V7rjRVuwlIPIIyitA4kfoqq6J1Ea6eKkgpN0Awt+mXxshwnsPoJmBNt3Ql1D2/KzfczwVRoD6185dICJAVMQoqmCFgAhannzfo438Nc8JLwFWTrZtugYHoOV+ppD480N9BbqRwCIHO9AGX1vjEU9D5kXABgT/p/qkMQKBCRYpGr9tLA7G4vfj7AtdnNC19nogG9pnmPFID7hL8exPaXPxh0vr0t082TXd1r+gNVZBAR460CUDqzcB1BneW5iPdwtZzTaNvsZW/eKzo4VyHwzho0eDsUFiUsHHywLAzWCxjpKViJITgtWJcfxPm1msG9qWj3Y+cV3exWc376IEmHYoejyw5XsUDgIdIsENy8rOktHqRSw/nFU0VgNCjEDiAYsOJ10GAc/WuEHbvEcczF12nkaLPgwERVimazqGfj2I7oLvW8reDBAUvPyEmXqHyZ88mAMCX7vYDu/Pa7iNF9c4nVzWYKtWb2KlzwVxhsPxMjIs8O0/rR0BY9Iiml8qZkJoM6jYCZtsGo7dclC1vgWoVF6MnzEpNdcSNoUVy0r07mAt+qzn4VYxY61lehvfEFHGbKjMwowrD0byAhhGywQjW2W4wF7X1fjZSHDocTMluUSZCuokTNvaUfy4wz9Vga5p880euueKWaaUuva6e2oaYoFpuHFM2SKu4p47cN3d75T8IlUnZFLiCqgPQbx0ezflbxeQZgKl/Xvd4JJj6+HDG3Emg/sVT5nHYve1lpMubiceqpwPTh3+msO8AVfU8XN+el4UiO4D7NTPAHdXdfW1/xYEZqFhSVhjDaZYZnBOcpi7GOilW2ZHLNcGgLrs8tWFuy32gVwn+0zl88NtX8wtBVYBW/t2hSNzIO0Z5/vvjSlj69sxuiZRMB/hz8HMCT0YJB+hklRix4/906VR7ttOAzfAWBo+jnTCDQ2HK7cy5UtqydQ4Rzx4yXngTJFovXM0LJsnnThZvTQBinmrIzngHQgMCUC3WyyDDUQgNCyldB0aWpsex55jnOJyArzqa2NJC2cVn6v+lWdu3dz+yOWQiFt1cK4VvpTKzFq/yw7lRx0ObINyXWMOJ92eofmg3OIv2tpHAst84AJMA7sIa521a0XQYMjI/TIfz2FR2FqpCoOEQMBpIYR3B0uOMdyrlO5gGBrqK6uWdHgaEWF0rcCG7xxotITvLoIMqLk24d/fFwLKUZjpq1E+jUAnmSYta8PWX4Uf4KGYYTOSGFKZB8UwfJx90UZS8EwQuHB2AxeuKQatVE5Kdr0r3yA/qUAsY79BZwsCKaAMJqkjHifBK72TRkJLQntvfaVIAjD9ZemVsPa+J1LlVYEPM5jDf44+OfHxaK6cg1noOA4KaVBkVSi8ElqXRm1UBfB9X2snOdydbOwKCWdS8oVg97vwwOvPCV1FtXQ/dcqrL4kFcnpf4hPJmzW5rj9jt4/SuaTRjDrUy/Xejw8BflsVOqHUQ3+hi6ImWoyzj9Ah2ZeSe7S8Hcl39AO2uLihemit2YqnbRYcl/sYKFY/76v7myePKldLO0FCpMUPCMZCoxZRkeVKCOTZqZkTvznWmE9NjDnajpEpqjYtTqMZ4vQpjGvoxx5BnE0Z990M+DUxLQ24+sTMFOW/8n4jwUpdody+xAAAAAAAAAAAAAAAAAAAAAYM1W7ebt/L7rOpUNgTGybaY6W/GCNhD4hOXxqysKDFttVbp+fK5wL/oIUyu+nFPofvlS/t+ydAqAIXAK0UvEXl+GSoAAAAAAAAAAAAAQoDmZXX0ZhgrmYoZYxcGpsWkl43CiVw4+VFjKldO9YmrNiTIikNGqT50ARC1fK8A6XFoAj0F1qGhiWgAbne96wUAAAAAAAAAAAAVg3gRrKGy3cQNVVgqoP58hd1RFg0B74HlXklkdD1rDdk5e16btrNlJUg6lRjrabCRXoJPvvasjV31arwisslPPk51KMC87f7nohlLi5AhHgUexSWkXDnE5AzHerH/4MuOR8iKmN4hggNNwEECvLcAfVr5vNFbL0xeHa/QO1V3aq7tVd2qu7VXdqru1+gdqr1f1Xdr9A7VXdqru1V3aq7tVeGh0oP6ZQCO1aIgvRqvnWhi3LwkUCcA+yqpP1JVvAv4NqeULLDXEtxv4n7CmlI4rxEAiduhCPZouAfDcRpETlDBglXSf4AQ9ecyNlpyDRZ03zQePIibVPvrrxTGUF8MMAZt0p03fTs8d/gE6kRJTKR/u4mRP+Ql1vTV7KgcYVrgLYor3CnVGx0fVV8JODHunu+C4uNM0gWhLiEqf8/kqtZWrafzUDtf4glMffDy7aDYxASX4ULSBVYB6E/ZRNmw+8gMtM6IP1rXd/8tDO1WwldYUudkGfT3A+2O+Oh60Qd6SQmaauDS9/q8sBJZ3WFM8l98mgB1hrPOiet/Dw0vgZzf5mzyIDLA5Y5N/GBZs2hm0yekCd+YisE84tap/Z2p6YOir2pKsY1A2AXokjC9ImeGeL1aTQqnYLbkIWj9F2BRaBvuGgpYuR8Zy99kGOo5+THC3JTQ/Wq+PGcCQEuZPKQMcGetVuplJ/SZcoVctahyaLx3QeWjA7vp9IKlb/goV16cOAi8aQXuOGNinm9MAAnn29a1VpXngtj1U41QIif9n14gOPGrEAK+4GtEfAQPJfzIemrBjjPVh4gq+KBNXlQXhaU+DO/21xYppm5nSTR+qcT88nzUnOX49iKQ3qBiGhMlvSyD+daee/tHCNlST9AAB55AHJkAAs1QAB9x5Oy1mDOx9LzoHduSe/8HUfhpHzLcjCZnoHK78iaNGwthwf1k+Yj0/27V6tT8A+rag31Ya0IEjeA54ETh0eItDWd2yct8+9Qjo/W8LoFvSo1DRjcF4MUozZMElzr4K0Mmw9dG788SS4kRrScwVNEs/LdrDWddgVLxaQ3lBk8g74LAyXFEA1AFopZJdYcwFxCAQjDwANqyDSCoWTWrd/gdiiu3wCSlm1iDT4JKW3wRj0ErTydiZISB4EGZj4d408JUZ0IukjyrlgXBUzbj/yW73aAkqgR6vg4BwAGtZ7XT2GElVhoZfAAoXDazdWJtwwAjJCtu/0BVYbURBI8T9koO093mzkpLoBra1YsOI3bP0Vni6jKBx7dYb+PkhTGFZJXXyLTd2cBECm+C2PhNwUMI/uRtImZKhLbcz/254FiNbcZiMc7JZlF2FzSJL63VG35xcxqdDtf+/2biBIjcdkxBCkKKh1KqTfmcBP7XUWpwYYioprAo5FJE/PI5OpXj8BKjatQ/v9zm67RxvjAZjiBHtTvRowpJGhZpr7h2zPZrwqVgEi5uR1vEQaIRrJGaBkb2+B1XC0A4rpWD+qBUiSNPCIglaD874XYWUaiL2N7X5uaDNQyw7MbrAQmq/i1aPm1Tu7lGJ1Q7Gph6Xa2P/2YegZppmrNa9TEyb2I4XfVQ5RH+uxtQZ17bzJXPyWfHQy1L1bp08AS2eA7xQ8y54Mc79n/WALyNzv7wEW9BS7/SfCzMLojjPRC1QFvnZsC7Vcp5NhZkb0GxMUEGzrLHwGUCjCHQvTOpWgLm6r8tqDfImSgpPIcl8/8OIiM21e6Z1nZe5m8TJFAJt65thL5pu7C5RPUtA71GMOIUEFEL2Bbgs9SvTldE9SFm6ZF4/2O+ncUEeB8mO+fiSa4F6hi2fSdTZOJts36zlgr8lNktvPDhSucCY3iKVrVefxmjbk0+xtysY2M7A6PI6BLz1pjZGT80Z8DEqfB+/rmijN3LueOzcLddJEpbMxKen54rT2wt4GiYgzfuAUQelvuttR/8JGkmeYkE1Z0Wrf/D+ra42BeAn8D85zP5Dkz6PsTnFRWmKMucGY6tFEF3QIx0T09IZ1DRxy5vnuelsNERTIjD1h5XeIu/3rXnXhubDf/vhMQ04+1WHgj3q3NAGvH3yFdMP9iY1y8/t+c7IwgAkOOo0CimoJy479XfXan61URDvn6WHYWaAw6VhxkygwfmYOJbMX19+cScv6LDf3TmoVea0x7up2i2E6XKU0zD8lVkAKG1NS4+oCpCR7KkbDDQna03dZf2YjtM18CRdKyAUkkgvjx2X/WS6sGU6ObCLrF7W6wjVJVjH8fqm5eZkQI22i4xOzUNJGAEanNeHB9dSpmiNThGlkX65tBnlq1r1PoLOnGBSnIyw2MZug8xjZqYAs60nT+PGQUaimzUNutO03pDGYxps33m1ZevlwR4vSRP69Z8go5aPF+ML0wOYp131Kv4/ZSob9A00sHv4gAw2A2EuFuCf+Ri/j/JLvNTZPv4wMfm7vKZSXwh7v004aBlmV7fMoBvFETb33sOWuiRJ9bi8ix4fdw+/UErbXGWdkfMljnW/qgYhHykMaiB8BY3k5RwmsX08BrPoqrcH/EChsEwbZa6+Kmnil3QEG8mp1x6kblQjj2gmpPQGvvv87KVeR+C2a1RwNRh8/KgyoXY3yCzAXKqaXejd4ytUc1Vl9pd8n9xsK6V0XQO6DnpE8uKVs0gFcIwLM4nrjEDruktBjsbLgMteGgBFSSBWindSjKLeP9aNRg5PKEXvWP8HUQzzXWZNc3GCsp0fKwje6WLLVNDHUsmQ4eX7iSe8ympQIkHsW2qoiMlBfzKdqp5/yrsFSo0Nubid9ZlyD14OJqPiRzapjAVwKq7jMYW9QN3exq2sSKQnDgZ5js5lj+nJGtRTygUXFEoGkBGB+sKFs0U9Xzrl4m7+idNPTbe68omHxH3MnkuDA43Ws4ax0VkY5tJfi18DEfIdee6MCNczU6xPvPkWQOXFQ8/1eA781FgHjU5IAjpjEH5CswJmzOFfwEWXHWcQc3b+V0c03PVS/CtfGVp1vqg48Igw/o9BWQBa2BKn+p3uXvIK5YIBgfSOl3kcI+zWnAYahBZ3pKTCIeTyHRj3zAuPwKYsANRliFTdLEbeFc+6t173MzRtX0rx2+4cu1s7hdab1jxVRJdfA5yMLhkTm9IOKIwXPgAM55x0Y2a6TNKmWx8+PvYxEDLahwE8ju6mZqAPWhLkgGPEMRN1hY8gEE3TZKY/6ZcEgvsqifEPcuJg4+ekchHeRr2tomkbIdMlBCww/+TbRJ45APqKcS+ou9EqIXaqJAT/UyyW01I+/0EqDiwulomk9rR+CPStBOmOIWEkOzNbgUPrSMQCpLYLRzQfsbMVdJnFgVy41bKDM2K7eWVcRpKdPrbZbmYFtxlxesi6icdEoRYGAuemFOFPxliZzhqzGAI+dHFfhHABwN3b1sRHgCSfNVIvSP0YlhSmtjsrY88U7VnVQqFQywYk2fnsHxOsTuTXWnpdNrl6hAznmOD+JrJeBgkUXTKpZXDWubWMbKU21Mzn7GjtylKqLfDkG4rI6P8fAWNL/RL34RtedQBYly05oU7fm9dwE/om4LIANY2r7E4W67Tlx0HlgwYa8hGhXUfOTMBW2fkCHW6mjzGduOFVujFVFq3DxbPt/vmKz4bY7NGwSbPVNayPvs1WLA5e68XdEFACMSASrcEigo36++8pgGfy5vyHrFnCyS7xMILRhS2GXTSy7AUtap9FNNPb4/kkxK8BLLED0rQ80m300gnOui2ukWXzHW+FbpJZVpvJEc71KELkpZWFaZIwOTh+46F3hRebcVe2f8JL+g+MZVzcc0avNWKTdBAJyaTVUGee0C5+/pEE1MXlQXKh8sKcmKgRuyWonlBkTgE6qhzLf6od4wlwHYXXBcuBoDjwQn9VQ4kTYMVWlM455IV0o9TnN8Gf/h6X9oAeOir9bB4Nf2oqES6XHA+GBsq403uUKBTjoutxkwuRh4o5FJFAO9iqCsSPv39jxRDU/skgd7oYYRTjK6DAyzQd47maSjsrvd/BfTFrT4xrOZoSR4lhyo8iV4lcT4gIB4wUw8VGLRlzXITLpj7Wnw2FvPaJ4Tzz43AV60dSvOqdnIho4oQgyP5li8eGwk8xensn6fIdAKxUypCWf6eC+B3Ks8x1GdeC5eKmq/rcJfa99jrtwaB7Z0ViLuIewvjICeSwKrUtP0zvklOgbLo39zYCsxibG4p1ZOoIZDPjOt8C6iH27QSpDP/3lOk8oFGCfzMnIrgZ9tlC7rguILGUeOIn1/eExPOYBvJOq5Xagp16v3RYD2QS2NIMRiBcSwL7O+NIAsF45efNo7YUkPeFdL8FReNplX0JKYxIZWvEiQ8x7jkTgfHWy5fzoqxnmC4tmUm9ma8RHyV3UyIiZdrs4Kli+GJvzNHtnKV2/n2Xh0UGuzrKfj6Lxe5S98SohH4W4zwd/vv67Gp2s5ojFrpX2m4Hnr5leNMXVT8ZJXVuxTM7lRjtMa9oWBe+Q4Ziwl9XObesc4AN7SQCDrEyitkTJJ2skGV1LDVACh0vAI4lW01+V5U/QiD6ZYkqPVAox2s+r3EvTOiLjRWLxuhmelJH6zz9yE369oZABWxdFewcSKcZpR7LG0jaGAWGxRn36Tcb2dAzzTtwaoHxT5qxDCtZLEINx3gypIMymeFs8uni++ILqR0gQ9rQ4rvSw0VtHQmPj6IpG6FgK5o6cWyHdFe3SZH4CAGaYWQ1jb3WeGhcgfsl1YJyZ7aS2nzF9WSfC6Hd9APZQtRTnwguqGeC+gepdh6kL8kzZtr6ZzYKWJYI6f/pWUStnaSHSXgrRSr3NtLLB5TmPZ9jlLVcODpmM3f3B55wGrQFr1Q2kHKRgXk8qmAqyRXmoYy+UvXwq6zZ2nTCjANllim5Cny8cha54D22X1Mc/YaVbJN/4UprYs6+pQht5fHHFjenXT6icQOpCAbu8u3v8Sapgf0baBR7DY8oVsvLPt/lFelhIk/WDRMmlswA1UYC4OGKIEOGARa1GXhM2GR9tkZJZOfd1WoZF1C7sxgZtE+vRBxSmQdutrmwsjTE7nHuGHJwNurmCk29yDGlahepmAWlTDhJ74GxTPQ2nO1MTdFG6Yd+a57Mr1t0BORDxB3QyBKDZY8M789hcd0WrgoS0jVAz5hx6WzhlQ/APlRTvprgzpETRYineKZe/X7GaZPy+H6gf1U8TJ4NexKF7yjVTEDwTzuDDgkoQCPBa/V2tYJ/NY/NRh408PIq3D8vWKX+Pm+F1IRayGy3Lb/2kHlygM7tI3Ri/bXB/Goum/RN1rQc1Oe3b2kf1UhDRbpPN1WYBsyfgPNdQHH6QkyG7UQ7qq33NZWwkTMOnYaEh6GhiQSbdHZ4Zqhvl52mJ+SKVzcMzU7S0FohWFbsYUnbAm4pP8p7PdPwWpC1uUGYeJjlSmHAPSB9orvGz+dpLuOkHHcccqnyqUzFocvFtAIlMxu0koWHYGE3NKbkN631UG91IqwVnIR2u1VLvfkeTLbC4FX8bfkD5clQyx3FFCWoqOIZWsUDleAEAHxQHwehq2tEzs7spJ/Drr3aySqiZRoI51jTlZ+Z3uXXBWUP9y8Lo90PTJd8LwIjyZySczqdWYcKojf9eV3HBcrhlTrbx2D2IdSA4nEN0wtDQ/Hv9BQRIbSSbH0UF3yfvBJ1dRpn2L5qotlmyg3onFTwtN4xxfl3Pdj60tDX59/JK8zIaUKPvF0e+Za+TgJ/OIa0TM6ajGOQPTzLTjm8jxU+LWTC1IMfgTFT9ntZcBU2qgxhxlGwRzT/0h7HMACguMI+yjgh27YXC1WveCSnOf2+7J0rWCSBeia0H+7rDtqTIOHgahhX2Au7h0etptUqL/pRQhX8N8Bmj7A4rxAAO9tXYBDaYAL0X5hLJPpQcMPsbZqaMjdsVzw4IGPowwYzx5HqINCXnQkO5awQ0YNTbF1raJ0PHGu0PdPtEfybC9JE3Wg6sY1y0vWlWsJ96SqsQ75ulYtLDA8vtk5zyY7iNLY+vmrjvoh5aUSml77LYq/twyUx/jsuNZyk9vgY3p7GbHMuik3fhQfPN4OBYd5wVOCZeoa0yxAU01hegW42TYL+AlOgDgQbUTRFTkBvZVDEy4dyWcba1mZ0Tk8DT17PZOzcj2mCuitWohF2MEHt9CIiGJ013rzP7jv8N1qp2XN5qhl6QbT5fKpaKdbQ3VQ5rnohu3/S8RmpoNHiGvCx3O+q77d+fvAkBpqHYAGAEGJ8fkxqOkvc7J+kWZWfQIsIDXAKym8ZYn+rH1iKC5w/EpExuPpnSyTWPsnqqcSxmgdmsiRShaHXxaocKqNoPpn37kL42B0hBK7DuEUQEzLt/yOMPPLrUnU3ciodmSbmztzGrg6ac+EgZyAtMOstWSrZA1UDTQqYqEG9gwkrqxUr+H4ZkAY4sJYQjQiIvxSHpTsMkqnQxFQnLcPcnlbtuDBEEEusoFAvdVhTEFlAefiiCxVXolRDDI+l7YuZn8L8ozDxMa3MzDpnSg8QgIW0nqNQJ/EP1ozC9cz1x4QUQJeOLW9T7J/icJUevCSRVEhGY346578ENSjmGDR/AIsHKgXyDfIu77GeG4/oAID1PLKWjV4alcmpMpxewl3ZSFueJeb1urhD5aGOtCFkeB0xcPRMJUVby3Q+fIkjS9sdstXCt5WRBZXVpcQRLgz9AYcWTdWhNiYn0UubDl7Eg43AVQwkRI/OfLxEvredPXLLnzk9elbRrYUz54plIPTf8OrzfuNuYJCQuI4wxi3mfdfRrmhDDU2uZSIDFx//c8fIa8Vfho9adD2mA/vNSM2gqQWmLiBjPam9NMNsrYqGdPYZ2hDzGE3Wiz4wjDVSfU3TsEXOCCpvLV2tV/bZiuQbNEmhSwzzS6ZC526Ndo4BDaOvobavsGLtfKV9kDdvduZFoZcsMtc4Sk+cFgeKE6b0AQTsoEG1yvmbuGdFwpH3+OazSJuphzD6Fj+QN5LB1MsLD1cwEKLWcKFbJo5xIfc/HZDoF8Hi3oE+/KbPqtdBojQhrVZfYJFa7jI4UGh152yiyuN7eS3TDt54OT9OhkNx8AYi6IpUJFeCNXv+p/HaFUoxrk1pKPATzUTWoJB2GLy2UYpyKX6LkNh6KrutwiRWcVV9Yc6mSUZdflVoRp5xPrbKovJnblycLmKJfE3dwi5PjQJLTtKRB+92GW1KLcLXcvrWtSr8Wzd7awDcxfxPtRioZyrLjbX6h1TKTn1BK52cN1spdjcWsv280W1zZGaQKgex4rf+g8e/3ix0CDkPNrFiKyI25tG/VEQefc+nOsGXMNGNBNxd7IkceOrHfIBXjGg1UMNeBoQMgBo4y6POcZn+ZRTJi0BXXId/EAWnM7y8P3vmBnDB4i1jTkvp94RPvIGWFH5CbDQp38kpC/gB5wXrt8rNVCw0xv1qBVdBoTuigFCszAZJRymPy2LHTzqs4iLHKQ1HIoJefLN4sFPNv0hi5OhoZef/HxMkZOYhybRuDlGhWlw2GsahLCKlF3OOnyHU387+2hM8oph+J3uX8xq25zAw7txxQ0PBZnQJEX4vJA2Qsi1ptC1UjUW5eWm3Z8qHvggrqkESgZel62kVPrdNmhYAKBGx6XMfLZQGcLJwEd+dFay9vf8C2HsBKzlcm9nMr14aZ0wZb8WGixl94JIOwZH4sJGbIXI5cXI7WNHbB3dpp+D9LqTOoCEjLpHN/MsXjw08SnM8yQpaFVjjo7zhBYDEM1sNqqkpAzLxVVqHxTFXjzNFFSnftXt1cCASbWbn5j2/6QJuZIiTcGvY+0NQHdTd7H8o2Qck+hYZj5uqlPIqP7vo/5qcumCtRD3plfouvKuavN7auxA9HZ9bHpDwlYooSoe94re07JGZH1JqBesWYKkf0eI1gncVwkoHc3GUWQd21EVZAwfKWE+1Vf54NnjXBYTHW7aoxlwC3cVwkQ8J3Vmg54i++5q+EU3LyuXRx4zfsu2Dh5e0WL0TrsyqRr/SwLSUjTeFBQDsh1UkR8GdhLbMjDZCUEdHEOY1YiA0edzk1D8S4X4lUizQLSmbdpf4qUcVZB+BZ4gZ4D1nFqw83al5Uw5mAX6eppUZrewI4QwUXGDrzFdmh97Nf4ZKOtw6u7nJWK8NsHIg2nufXaIZnyCM0sAprvwe/xK9y2GBMD5rkGYJBaYpU8JTBDkyaijki5Mq983+ikP80AFW5RgKqt1kjciUtRFHM6oOsH2bkxc0ZgGFpPj6S44unw7J4RkFx85QvHNJnNQnKb7edujz4jkxcSN8jCx4zCJUScgqrtTgNbj1EjGsGMk9PJEMH39SnqmSWYwERmgicga9s1NSiAzn1f6KqLYMLm/LAAWqvuMMG5IyGdibxNOuhpwTnybQt8V0XO6aprGopGWy5jLSruPddiYX+hcgTQ4Fbcmzq1npGju8Z1OzFJTtLMl9+euQ3fGYAThaYFTvnxWOzq3+XAz71k65+V65EXgHoXRdOs1DjTKRe4i/tD90+4niWMc0LueC7hshlU1EbKx1dPbEHF83AGhxt/rM43W39bvdcwgpqlMryXB3Ezi8o5GmbFlIWjDZSqhSItTRMcnUTZWeXSPRcl/osjWauoXgeP80B6m5mqaxoZg8UYH2EatQyb7JunapEtKPjRtW4t9CDvdsd8q81SW/FJlGkxhQrUsfmd5PJAXGCsqXVSDDDb2g9FWbDvx920+mFCOvCMXcGdP33N6D8ncPimAa+jHJ+b6mb7vJLnX5YDydVdosZt4H99mVZXdo0E2+LIzuO5uKdZ+x2H40fOhaVAMUVfGVpAg461yjodZWuOl8L3I0kGGm13oc1tDa6ANG1W7lgc15gzhGKbnioIUV3Hkkrx0wOl1lanRV6ahP5sSLajn1cqkEsUMKWL8jtD/qKdZbbqO0B26zCXnS+4hLrFLWakwbB+nPKQ903TXwH3jdDPfLSexl6/E9/GwaQmTMRCgVNm/56ijkZExkOMA1RdlBMVNSva8NQROislgYkxJsER6Ce4GNzAbrKwD7Q/4zirBuLsk0P6nphylQ3VRGQeQc1sSD+bc6ydOGKVHP/NtxQj/2+aNo700RUQpZlg2ktSiGjDFvUtJbrVBq7QwxvbKaLZSjoTXvKLb1st/NXSyVGBA5w0Dr6QW0Bmnns4tj6QusJZRUWYmp3H2uab6uXzNRUU5cQ7T6NuPINF9tSf4rdX86b54oNuNQIc+DDgG+Ex4PLVVqFJGbZW6scIAwGhGqWlq1+5Fb2vhhJN3Eh0Yyfext71+t6r6TXNpXTjnt/jo6IiM8EwmPB5drvBPM3920ozWqWpwfLgqFKRnJfL62Nnj0Jl/b/6r6VH1ZkDej+nd9zINtWBdC8HrxoESBqEm2nXIf+bIuMrD1J8o7Oi4fhwg1SHHbSO/8azf1nBb+NHc5XkPwn346bfxCktGAOjxMT55NDBDjcnQA9D8oz8KMJItcTK8ZaUGGz3AKbB1iJow16tcfhhsmba/M4PdyB/eA18jEXv+tx0z3NoaJffAfobjCQdWHNc4Wegd3zNmWiARP9FEqxrBdF+uo7ZQw59s61Zjv1vzhOn1vLxiorI1LY2oJrU15rWEoi7TfmvRejJH0NTBlTUUGwro3olXuJ44YQiiNljXLCgRHnLLGXq384TdWvupZ7Nk8MXhkkDzM8TXblxVwlBpJlqTYJ4lY77ek/MbuIBoWmhbJSt+dC6miNuVCbEiWNqzOHdM2r7uJYXFoDwcUhHC6oBu5OYprBH5x4umGZOfAeO9zpw26QHWp4zEc81txYaZlHPRoArQX59ZPCL21ildlj6k6LBy+5I+cU/pD5El+fIwRdrKt2dglR2fgg82Att+IlgV9ZPLcy22xeZ7DUeuO62C1FE0YmGKIxl0IO+pSY3xqAaWPzU7qUN7xKnzM9obEScWGgXyRa25lioWoewDJOXjJGAG2ll4IcWJoTH/isiLSiVzK1kh+hYodhSQxSk2J4nwkQFzubVsNE7SpkyD8nPe8ADgMxudOtit2YZnE5UdK09PlXvmMedLlFbkQVjdK7lGCMSQ5+niJCotTewXfANBAEXmuiJ0fIzmqzbldi06BkONIt+BnpLPKH+65StE4RaDJhtA3MqhAe2IA7OX5McgBIPuKdKnGCRYd9OzeqmUbE1x36WvR9ujS4/HDxJ3TFmBu5SeRwLFXQzU1qGBzLQKIaaOKf3QYO/I+34BQw8xc+suNB6By2tWonm4CoYtF/fBswnOCsYq6ZuNeSKzVrmDYPN5UaHA+zsUsmDPMdVASTwRyjetdKIFKsTsPFQOh7ormsOXvoPH4BSLY4QOJ+PY1zB8hheovLSqg3XSDdNtpelXxGtzLIIuVNj+2abXHO/5VQWsndvAEGgvb3lRHLI8jRriGEq7tqR002XhjR5PYOEZBCh+6LgTkjyxh2CaU+87zIgwIOPzoO6CRcgUgWruYDxZrX15fEAExDcKiUK9Yeb3lNihDxlFPZeL+n0ODeSm9aYYgwPZtAY1fyaJgxR2jph4torK2/5bPWWBNfGloTKcJckf7sEewC2rgG/8Ovn/pa3lEwAiezZRyZGId0px6h24CxyjEDU66s9d3LMwUuq6Myb7+xYSKtPrZeJKVDV4xk1l9FVp9+QfDfgFW506ZQSJzcbRZvPZGUn84HhW0d305Hey1YKhu2SJFFT/hvC0UaWhKJjlEyIaF/CSDoxjf7fCJk0deUR9X5i3jlKaZ9brk8di+ifDoHg7Ei/Y2d8eR0QHPUJfFmxBkXPSgyO2+C9Qzkv8m5d/SJeUsGi7XTJga3vU/YuumV6eOPtueTfyWXN+YLP2evaygSsgez6LsOvY6LYb7WwdQDKo6Cbcu9lns5gfSVEFIOmPF5fVTUR0DwoUNx1RkNg/pQJmxPqWolOffYc0T1qUunRe/G8XRFVRLjyo0aNvTuZqhbDkP8rB+aXS9Rnhv21yM6GXcfWdm0KYqpFfRX3olRC6nvazXIPd9Dclb5bkMVvJRtesh+Zxpc6jBtqZr2dQwP+S19pvrsS9lG6qArr9aUQIJB5YR4JnfweCGaFlSwmSx9Onk4xBPTqS1HmuR5BDv7kDh1BdSjGeq2U8oZHwfpkKzN8Toft6CSYL4OgXiIT5357iDH6tXJoEvsUpusIgzqQYC1FXn+noKaisJdubG1KH3mRaPOL9p+IPsBLtDb0j7t8AExvHYqfrpJyu71c/8dnmnxVuVbTvxtnu5S8Br/HIki2fHPrJnmM/mIFAfwvPnRTCm9VIrF8Ft2Bfjv9nX69myjKjT3ADaFPUdjatKBMxr931T74OYYf+ShSgZFxSSxwdaB2x4+VZWVAmx1ePDq0h5UHVmgETHzwQ+pv9XqZfWQLRqgBJO6vQJC9xZKcQ7Z9uWnVmbyxLqowwk/NsXcTfwgb1XusNnoBVbVrNr/dfgYNcvOoTjPKktUK0j1mZQi8hsqZwYigQWRfPCO9wtGfibWVVYRxuaYRnXJD/znaqmcSS9F2Edt6uHCz+pcxwwkE90k14hbvNRR+1XsWKNcO06jkcEZWP3PuMxZzu4AeQLFi1Q1DnD00tnx6K2dWlEcwEoFqlV3VdE7A0mbH3n2+L8O/K+T+pOSWxbJ27v5JOTnO+aTD62aTAP2UxPDuTToHMQCk/G4mLdwKawBGBAr9m/avtl8c1u3gyhiMyCx/lRcHRDiH4HpqHJxH/+6zyoXEWUypUU9SJvbUTH2+8zCurNIkCwgyobEzIbeGwBbYrf0Xt1/7eK9wGOfKobrqV5tccN2vUI75X8+j5cGfR4PHFTJk/2TI1swP8WDGskzxSW3z6Z+xvMH5BANBj0gtOfQD9LOV78mnHAVTco34pt8hWZB5FmE4bYk3Dl4PDvplL6C2Znl9Xf+jndzyt5gauotpHA+9eV4LxtMBZoL/Rr/DCv/cbn86AsPjofHRLAjjgROcbo5WXjVwAuzaWqbCz2VFIEyt8BkccZQypnN4eo0VQqXDqC+8HvFTdKpxIgpE3fxeUqkGKiC4/pHg3PaTwq9rJyxyFy6cjK7tokNWCUKQ/xP3TrLAiwdYMF/Yqy24qtf5Uv4HPm3yqL/VexX9qjI3hj5CAKb1Zl0M0ND2ZitkZZUH/k+LNSBqyo0mhtKvbzDAVW+JuVsi7W6wVlMi4GyVPwtl68sj7jcGx3LScC3bAwP7Op/ZxRXkX28yYOUDzyptN6qdeMxPS6TsYY9ffwh2wlq8AbNkX9YBRb1hw/FsUoAihDBeAj5FSc242vTIowDZy59Q4+IZFL+OGTnWx0yEQ6YroJhtGgtQS0RZURyZWnLheCf0CI0tZqRLumTbNud1JucDvCqs1X77QPidIfhELcg2aKcOn9r6WoW+/OVzRyP5FAyiMl1QttAiUrCx/+k9KJyp6do6IsESJ8IBsoLN+iZGPxFg8j8Fu4NT6dHTqAA9n1VEIw9fQMwtOITiDcey7huTyxBcF4gJDC1aWQyx/+ntsjy33Q9K39eZay5j3QK47F8T4Pj07yPFh8bHnPXB5TQUQfcD3+ALND5oxB2nuxD0r+4bk85TeWuvK0BRjJUIhi9FbRgIDcuwMVDZloipDlyv2kmSQMyULiMThsBbgTdkn/Jm1/ZWVW7Y6c6meII4RpDSTPzWQLnwhGpabfgGCr4RNy7jwvbSY7xGvB10T5oi7yxpe5F0JGH9qI2eODrNhj3WdYnQbvbnCZX0gxVYc+mTLibBStxpWNySbb9ApGKZYMNf+n0vXZWM0LnQ8qHgI75BBWMWSPsB1dDh88x4swgPNPMcsm7llDGBH8Qc1hrjgl86mr6CfpF4X7AqtuOAHChpegkOHV25/GsUO0XbtN5r69af5dBGUse9mWl8Gk1WgJxjvkoxtTXHhZEwZNa/ltMcSsM4gQMOdscZ8IuKqwLlk0ycsqhLNaVBecRNWEu7DJLuWn0JC7ws1FG/vHP609js5SpoV8lC8B25y4M4zwnY7fvzAM31lzT94TM2mwLDbhee59bef7en7YjtJ8e1Yt6ZK6Fg7h3t5cnXPe372UEKgd0z+7nBrddWY3kGZHD/MCrRrXSiLb4pXgPisHc/5/Pkad0Vtdgt+lv53kQ9PhJt8sY0U2Wgj4bRN1XlUKxo3IgM6glvgN9u8e7oIaVImBdSPqt9spLJnk/6kepERTxc7w+rs7A0PXfnS7k4+46tTc7/L23U2JgQ9XWzMBlu2iBXuSXWR7OnD90vevxOlc/JdCIY9N6hQpIOWNvyejBEvlgBpTUBrSB1G4Cq6yhA1bdtsArDkL/i5Ri4wWe+7F4MAJrI8XsJNdjuLbYbpnkppie10DvVX5SvWd/7Sgo3n1g3B6ZKtDenr6ZYcL7n8/GMKB0ozAN7NO5ehJfLKpttmRd5xOAL7fFO17FTKIClK9fLoPWiLrBXwuwNlqfzsuRKV56iUjfoHQLfTNdub9SlTtDob+3tOJFMBXIBwkoVaTx0KLZAVDdeAu/5CLwqec+MpBIVlhG92A4D0OiWh8RJugSisZoWsun+3QCwVrR/oeOtobdAoPgL/doQv7lUt2c7SL711KynK2Ia09UupX/bgplQ5c+Aoth/gHxvUMs4P9jrncQE0J3LPeEpToUPtgsPgVAn2w/5AoGL5PGn7GrlIbzPxZN8CsxtgRoviTci8YhRHBBX7+7hB6ON2dJlGJ7JZ4JTpvSbC/3abDJUnBBKu+c0Az8eft5jHoDTtpvC4KmV9wGjdQ7tfU/IT0ZHqymSEjnLt3OJOaSDcAgTyBWAUzlYK5RrEY/gcS9Hwj0x0v8N6A2Zttl4iLcXeL+W7OlDr+r4X756D6T1NuFE0YWo/+D1D+MWijZ7d4D//xh5g0hB9nuMKOw3DplO8y1hq40TekJjoKHeuFWdm+41VUq7rxNU+uHH2iIUriUcO4WCcGffkS09uFsk4OGCsdO6+scPaCGUHFY/zldQzOA5OsTutueBH3DBG0lV9kjy5MyLlV7ZU6PXh+iCqlrVnZNbzRNhIyieCyklAfm9x+MZ+YiW3uf/n26YoMdRgV/c2XvH/Ds3ybnTGTVuI3NzCSZ/J40fhIczr2Zdd56ZyR99yn0usrcNyQSXSPq73+XMtVw16F/Qerek2iqto0NFVXCkghIeYj19gai3wHj5/ueNdhu4kXVZW+SnJMgdTxnKDC77TfhmjwfG9bGAZBOrCnPan/vhrnbBOO10YFjTFXjbpnqLqtD/1ZEcWadsiYt2K2LnIeWmbqNbAMW1WaX8GdsbzdjYuPZNpWujSKY35keRfwAmJs54U97qbCeegfRVuOxDgyBALwvRY/L1S8ikeu5YlqjooNGmz8vFfWY4j10PwSiU0mKNFwgV3/nykpkdtF6eXTZf9rl5Hy4z8ZKErswD18cysDLinD2GDY5jawI4Ujit1C07MMuOA4EMpVJuGR8MJPcwY4KjivAv9kH/wfL51bL3IWchngspaD3zVrXS4dioQvWjV6GYcID/nvfQtdER8KSgnhcVcTgxdiBNs29PrgiPlxZGGn1vX3pzkJyxr8rMJhnbzGecnbk3ZPe+pswCm5Tb0+Zkbb04rKOzkunjV+/Ye1bO4uiYnoPTJNINan80E1JY0cSBox/mHB8H60adz7WV+CZa9jBw5Bm3DejbAUaE6rKO0ObTlusMy68cinwPSOnRk/bwWGffDNEnh50R0K6rtJeIlpWIItrrcLy7gVq8HjXX9gEwhsmQod/bNSc9p4Cz0DaAogH1q8S1trLg3ibOSlVuqF3SxC2J22qvDxdz+dHKAHUTQDJRuMHDqUzT6nmaZo69gi5JJJVP9/WdcUAagts1BaXrO7BkTTWxAAiuls7fC9uPrfOx6YQ6oHZ7zDZQRvTAG4pQ2VIK5ATmE/UO/+ysXP0WGZk2zg2Hw2adrdcXSdf7AGDX6EMciO7ALnWKEKmLcblwQD/dqVOG9S6bbTaTlEMPhBsLuzm16kT+gAeZtWE/BRkVxliV10xYkAEwglcfKU6gF9eypadMV1UzLLCPFNVy6K9Za8rxIOdRi31ezzTiqt0x/gAArbsAKMjZRSQQ8MMI8nqbBvRPdyy7Fuup+UFCLr9QfFlTNxY3tFP+RoFgeiqAty4BVQQpU2VbFZJd3pLKhbtP9UHzS262gsTZu4lrGtooBixChsQsvudot7IkxKZzTshs03D/le2SiGUK5g6ZXoPusTaccs9D6qPCcLwdOTE8CFTrhRvAzH9T9hxWpL78b+tYXpjdYdKF0VXsxPXQInJGecbPlSbeWsStLiEUxaJrD6ez1GVXJKX38rwqq2h6FYHJQ7Cz23AkcKxvZFXKqiT+jjbvazYTEeVuSv4Zs5Pbvw44IyL9EvJ2Q88a43D58r25U2Nt7eqSd+AOCJgArMEhe+EbhSqm0ltuAmWoXPdcg27+YyFf9gf78ER2n7bbpiZ7pDiXb80dzPXCT+D3weyRU0wzKqEXd5P/h/LhvkSBHPVr3k/LhiamWTH+2OhEtNHmJQT659BRacm28D3a4YqGHIh/tT3zGA5zZ0EH7U9K9mLGb/4AcSaFBgQFth+5xxBv07e2Gu4waZtQ7AZKRpp2vEoP/XO+deEuNIIOpDh8wlc7uCyxsxVjo8oRXRoYY/NDqcjunTcg8gC+OnfOLCJL+wwpZTC8ANyjRvDFOjHEtzKVL+YVg6KjVgjd8N6/fOw4FiqVpQglhWXPfvRMs7JZZXw3TY4+0OWidlGUsrxS3hTV0OJ3/Jbe1Jn+9rnRXWGP6yt9nsBG72jHnS6QIy14wum+KoOTJIv7y/NM5e23Lcv6LfICw3yaxdLFYEuEDzV0V3756TzxOMSNI2b8L+TSkjNxV/e5UnP2+arGk1I3KvW/TMJPzrFH+SAOZqv9mbLQu+W1ovBCXglTGRQQKHfyzyzvxT0siTzSdEyAj2WE2U01ImVJYlKjJjtQzEY817zi2E+xci/Sa7wvvLFMLCweKHlLSwdDji+dK9p8zM7VtWe9rGSrutzSxhNHPKj7IMw+rt5xDeFY6duhxgBYoSfHqye2jrKjkjKW81i6PMfb+D0yxF3i0+grM3xjXyFj8Aco6X3H0FmDKw42X75AbV8fsDWRVHRTBltE4ZAL9iQ8iwSgm3p69W//5VtXL+Dkg8zVJQyqUcTLA+SUOSToRCf+USXqV9W0ct2tgZWx3bhXwei4VGYyodRSCf8eQEK9vlNOz7nOViyYa+zBPZyhFDUrrekO9EcowPjCqHA0l5e+YEA93gqkiUNMWaeyttkEsrQ8VXB3KuZK1KVJCbJQg4Il6WMOiHIxhU7NP4ATDzYVZcOB0xIqPDTXpPtnNXqb1izHbr6qlfhpRNy9EJ0aqgz58lxP3r35ziWgEh1DWXuwbIuw0JJtq8EnzMEiRMfdxtz0uXrrkDYmCr6Lvxye1lBBYfBJykrUlgUQtnOtkRXZufzmwP4NeVhS/InKo1b+rbdtJ4u3egNptU/QicvA1FXMBqZzNgEJLUeSE1KNLin40CUsldgyUuA0dST+LkQzw+pJO9wzpxp6yHCNspGzimeDZohD/WHVRsWAm9NWGKzix6MZunodkfJvf1hmSaxnrX17n+ML4G7+D/7bOp6Cxc2apnTHTZ6uFHRmNwBuip5LacHIBPLRRDeyBr5HZz8SxeTIYEqhQ6CAMs8+j7pP+aECKH1NuLY57MPIUlN1WcnD4FA09elpbTChv1f80+QG4OKWgD5QhHemroyC6b50mTmzu2SQQOyFnqsxraTlJpk3E/XfBVZo+xqV9qgBWR/DqeVfPhcTfFOu3YFNJhei2Rv2b2E1NqVRj8Io8fgVLBmU6y1qfbMffYyX6dV7eXGbVdrd813mPe7SY4pSaRxeT3Mev6XLf/ut5Q69wgs1DY8c0nIVsP52T+LLQACnY1e69OYtjMImsn/c51kbYYd2pc6xwZbhM6S7rO3XA7vLitlSZ9FPZ8r4XRxULe/InTpZ/duHoIDkU532M8IX9MWXQm994LFX+gAn0vbkYCuAFeE8OzGdN1hIWIjpbXP0HF3S+TJaiOrW/mfz+jb+AsdBFGs0rK5PrjrlB65/PMSPnHssAS/fOFYS56UP/JIsnPr62uK1i1AFjX7zzku6rgqfVdcvhmrMw0VzwLeeEYjXwaPmnNU8+d82OaWLVHH7lAezOJFm6Rhi4jKSIiVvfrDicMNaotF3v++mehTC1fzbNRTCDRRmE657N0jHIqByXaWTll9wJgZthMrs6sp+lstkxMCZbzQfQyJ3POGyDfUt/pmf6/jlkanb8kQ5DeRoROEeTTzNhPxcSIEcDCe5CykghPkqtIZISNnXZfdiyZDgvy/T2Sdu5sqI7ySAArrkXEfaH9Uuu1YRJamL15OrSgg80bRDsXU9aEUbdD3I5vHmDFr12NpTrLucty47woYPATtV9IK62C7oV7QOIxwDjxGpAIvUvs/wjc+8/uyz/Nguay23ok66/o2ZCp40HNESs85Ewz2jTdkk4vxgukSIKKr/fi/fLvYOQsTQxqneHzt6p0piWo2ttLcc4LvYCE/gfULLjUZKqD8Rb8xMnTKQjlbePV6p5akw624x/jNIWMASdjLrr2auHiSxfZBCLstGvqhcYOIWAry8DziOIRt/q7GMLbjiWxJeDUNrO9edg1a1XfY4PRNowoTjGYLRzrotUjI8CCa7cG6yXmNOm7YUoF9GL7S1G0CdDPcgnZZjRXYy2NCGjln57nHmVO5YcUw1oTqwggiG+E6rYXwCbxlqnE5oCPZeImdmwEQR6cZnrCTiD7MQDMHkoUEd8EuPUd+rA7YW85BJWpaN5bKgstfGw8c6PLs76xk8XR7x6s2ZTVLojHPU5HJ2po3xRawTBK/92VkXe6ZU/5pwXXQpirigHF4/yy3DQG/Qo+wvIRmU4x+Z1mp6KecBqOc8HavBu4fSp4jNwT7K6Tr33yKTdMSH6flKRvUKLlz2OzwuVXDY2+62t84gLz7SYLKGJ0nBV4K5qFg41nkmV3DAmDuxEXDpHO34qQ0zghfANPyvnQLibRlhpbX6a2K3q0vpu9ycOO+DwyHHR38FJonjoCxn6vXy1LSXrkz9KxRzVuCkrCk5XNZe8CbVHVIAexaSCXf0iW3YPleewKvEHB04hSuAswY3vHtB3bw/VtjYJ7BO1u1DOMY/+sD+oMCNEraknDttT5jfwcawXWxO+xh7Lx4wxnShlVC6C46IIOLdZQvpF0JHSdrcj/2VOnbZUrwppoPCAm3n8TSdgkpnX8guQImydRkHZSlmJQpKJiRkJozGudiNk9TFhzrWjcOOs/Z6R2wJo+q34YGWyOtLAaEe9kc1HuSpliLnnsIw0+MgrK2fZJTsnzxjPkiuKjbmzL6CiXwa1QyDLA6xsq3AafRAQRXs0NlGvJ8iez/9Vuz/DbaOSaIDB2bDY0Z+Oxxo21bYc8tq+J7c5QNMnYLVcivd58sP4e19fa5MkbMXOGs67fEk4QAG+jv5CIrjENWSckxutmeAAsQKB2CdbjN0xoy8uIMrUnYG4QgIdvQNL1KcuV6j28v6QM8jqEM4RUabmblEAwLTTs90dMJRXidgIccZHczaB4DOX+L2+CtFg7E4wVF7ZwIj1ztp4HSEFz4gVTl3fd2sfq/Zwtt/GWJgMEOmG+bhzZzhLLOcE4Je9a495Q4+CCOkj2LZpPDMAuq9OIc7JduPEWsgkG7llfuAipjNfdS2VdFbT5lSdtFgaInnNYESBGH4ew7uvFZ4d/iMrdJXwRlsqDlXRRy1RNifkoxFVPLg/aR93GecjhHckV8yzl0eYcItJMRypbWkScnFh+inpgTNWky+flJTuuqV6id6Jl//ay93MuzygE3WfG2ayyMZb/5uXoH42PH3TGuhUF847FwH47tBIc3fvHkAOvrMifWhhtRVNV71JyyNpxZViYFQy2qGgPDXe9l898u5bfyZIPn5GysZ3YXRxXiBpANe6Q30o1wBu4iQrENM9565Yfub4b5GI62vbn95GLyJZmJPIeLvSXUBVW8Q9TpcdnUwZznwnWiGxI2v2fAKG6e7v+1B+vI3fBape6ga7mymScGzYI4+z5QGUxG2uS6NqppTmHunqM9YGaa6xDfa9m6YwhY2scTi/WuFa0XF93BMmgdFl4fCTLdF1Y8ptIJkcQcCtQKC2ZpEm94+/qcC75mu2/ACAU+DvL0TRhtXAHjEtvJ0Xq0SwM5rHRAo3jVpYZbrw5PibCJdiQfeDVbf+oOyzj6twA0yZOyTuAW8gj/bm58Xmq4nktLDd0P6GT2ezTmXTyPPxjtC8xb/k8MmtZ+15MRZXpX87fj0Mk5CgzlokK+6/n6/zF5Wh+tjHRyRa+VEPLmHCrhHQm7L+d92XKiqfwOA5jBkHpIW7F1jGtMA+lA09TMX7xIciIM0mKGppYmVNMw2UxYwauXkqyI911lFYdZVtkQvv3tMLSd0YTs6xhiWIztVbNYuV1ZaQnQ7BLnzrlA9zaRxM5osZxpVO4cbVY13zAN8b5kj8yy4FSH3meZWMX1lFPQJm7Pq7+dIzvlIYQBfTcP6vKXX4ToTD5ElkJOhyYax3F/HwB97R7JkNsIBJMRMDpypkdmWEHiIf7C4Qxl2yJwKYWQi36MzBKXFmciQm/JfH5LwdIvFT9IQu6qtGnY68N5O9cA0E8gUMAJVrmJDUZev38avBvvJhObZh7ZuQEj58ijj8d9sYz7bZmIKbNEmrio1LE73pyYP0uY15+hpJ5P7yTMbpB3bKaNBOTuwDKTAw5qEStPzWDNyXZQ76JleujErTIUg1/AMx54wQNwxP85h/6TLQwlAo4O0tL4ZVXvmv+/kt7r3jqPTTDwRs1dDnvsrzb6AO3S7tjTJGovlmxuyKGTGy8+ve0I3mIByxlZ0Ne8iOmox87TWoLg0GlqV4ngeW/WR/dpw52wdOOGM7C7pG+hhl2qzarr5TFu/8056CGvVowKdOL2jynZwKEfbA2IW624Qgc6cgUj+hwrAie4rZNU+YhuqvkCUm2UKegDGViYXu6jNC6y8RJj9FA9kpk4Q5XDL895WJRNPrOliJnMKuCbODUHEET5gfnKmg2WLqf0wjDasNW+9/4LMhlzQ2UARKT/Lj8lWLVZuSDiHW6moRJJkQ2baNK4KMqYWteklJPUtKkX8ykvj+uggOvGrY51M2EYW2AiFnM2a7wmkhN3xw6osaWYPVynLd67n33nLz6HAVB3ZOedMoIExgB8uH+WytuGZaQWCiBKed0NtBofvuQgoAx8gkHaCGSZo7V0AG3vhxesmat8+cY7pHjDRb2PX2YcerVjzeb3XnKaLNTAkqQWHA+k+AfwxfdjvKWClUyF09e33qOb367rEPf2p8qdNos8pXazXkzvmUq2xp5H596ITY09N+Xu9fPxtBA3VamwyoDD33k1fxh1kjkra38O5vFxsXzuT4CQkFVMJIUgHnuExk/Ny8/8EKV1QbBDBzAgcdmozBQDlC66fcA2Fggucg1y50V/MYM4CVKAv7ZW7vcv4ctdZnqSXmcngYN/Z3Vp/n2dfY5SBDBRtXnaM6p61rQYigqHo+4pT/zxKSvz8Vr1lzPKxU2KI3v47TC5oCa0VM7urGH5VSquXgUo681woRbI1sLwpnKyECeA7IeYmbl1ymF6a8CsnajQWDxLPQtMzaLnnbQ7Sg0NxruyDYWzOsuJ3R3rMjFHR/R9b4Jtc5+y7rrxGsiHfkd/0yPsUZYiFEurSn1mygwVLnCy3oFTcFkC/5PC2HZS3p6P9BZTXtFnKHV03YcCDjTJ8TxOLwy/PXGn8XOUu2HSqk7eBv81J9wyr9s4V4ZwE9wam8fufc+DfbxJhb6nivHmXaAPzyUp2viBnRt2Fw0Opr1lLmCIzs94QhAyUP8Nbf1Lry6STVFFjlmaawBiFYnE+X8WcfO0KHC5iCG46WvV2CRguuYE5J46EAIQ7Zmu7ITdKZEn2q4rowTDr61LF3FhaULQ1AWmdnO11Jr9PcykwaebQRN+9YT8e6kdW+viw5H18tV80s7levAQqWl0Tl1lWvqYrCX+9G4vQDauGhM3JfI/AL6lasNjQxSc/qqjMnnmwmhO+yr8wu5OQoaArJrY/7stz7Bpu3LvY333O2nHyPGYNFLwyWUpJ8V/B7U9oza7nRPkZC+UPALrxcRdh1Jj2jbDUflrlcz1D4dfG2X6N3ZjyBxD6NGbZxa8fCyFbvOaLeCtpsvSuRsHVSn6oA8mLoMhOJJUpMy0suqiI/BdN/KLlFK/VO/JqZNMxzw9p6KJ+Fqrlu0Ckku1FQla2auwcljsc2fXSMxQAJrbYbOh6I3PSLI9I7Fc7ZGKcVdIRYz/BD/09wuH6hp7Lz8iaJ/wduivr6vMdaZJIMBgcXuF5+TTi3eL4mz41MUSTnVqApHBuIDPNaQdJ3Ewju0XhRRvm9nMR5ZyfmQFI2TYQt/wumahf7TXxRlT+xXKjWmCzsn2UwKlTpTxM6VbQtAYfTwVUvVSvuVq1YX6itsLZ5qZscVtFKUDFeQwGdCzmtp579IavJLOQvu1XEwZJeinuMB75gY5DezjpBMoMBrF9ISKSPvpCovIFoztW+c7hDiKoyhXGFGK00efYnLumvGvaa4C6/QspcSPfuhSjE4vGIuMLHF1kU63324m6ZTuqhE6rPSDQ2kaUX1l40PSpFzc+YpFQJ/ZwPsQ0b1I5sSs3XV6imL5q/koS33RmvgBvC8Q20WjtbztQbteCtD/9wafsjvx8wGHXLQdYNI5z8/lfIa9C/TkrEahlB86TUxu6EtMYOlxLMSVQI6u57VRHWoIXRaobwh5C5x3SsfBNblD72NW6I978EDw63q9Lcf4t7p3rKyj7r28XY9Lzo6A7SdN+Nv91JbCyu6MFuoEI4mn3ixMe3tdOxlwdNx8mm+iNqtQU5zd4vUjh/M9RFNidxdnAubusLI6SViZxmT5jYgeYIPT/2pfMfDEUov7NyD7UOIcFELfOMkbRA1G2zH7MVUrsh50gg5B8qPJMIiNPIB2xzLOz1DWGhR9LDIiZV9EJFw+94CHvAvuzhNl2qtN+s7fWEdAIGKaD2tRcjrQa5tzlxo+4He2vAaUYQnRB2SsRSwEZIUprERO1ZjNMmacPLIhpia2bQVQQHYG5Pi5BxSYK1+Qx+FLsyXfZ5Aob1UMAidn4EHtPRASl3K/bSkbj5r6HwEnXF3/4y0tbIxONspg+h5umjAC/FMIyJdQUpXjU0jkbv2IgecQnoWyQijyJy9P67iRNBz3GyXDJaaLsPp1TZyNV4yK0UEJfsSDvnL0fsg7FBiMT0wrlth6KyG6RVnHWuPFF4eBn42GbAQzj1Vt4bneZN5KB58rRCnUV9uXGF8P83VeOHgNqg5SHP78uoutZ+10sizmUD18FbWPKMYcpHP7LhpKtM1uujyUZVeEsEAuiSV6hTLCp1bKuy0wosEMSvJE5J8guo6RmCh17I46Eb/MxD6m7wVDZ7+3uxmNXcL9wiUc+f0mNzgtAtBD/tar13Xxtzc+djHDelBWtcikvQIdM/mJ5lrbCs/QFxb9gqNsGVUJIFcLksn9W/YbvrnAZ5uU8+YR57VKy3RRwf9HL8vJ+f6bDsjsJ2pCvCS5yrqfGF/XthxmmatL+5BNcuPUCKmp5VY8zoH4xDemSYm53lUqeeQG5QFVroik33ISm0vLIUkrJIXVMma/WaaFTCu3vIoFn8VWCirlW4Y5cwomFEnIUNAVk1sf8qEIPom3xdAcboNE6YMgaQxRVYKuRsrYKNdE0HVLoyEitkO5GaIWXMxFkZyVxTbjFTR7T8b/Yd1D/vQjoR5OqZj1jf3j0Q+NTysPhqBhNF8yPGXFg+6N0t0lTxX0dLQsaHdFLb+zSOLW6m1e3Pry1wJY6bekIbn6aHTNZC/oeaizZYaECTK6pRQAKIIDb05GyhpTkL5v5G1to7mGiNfdGDVq0/hRRyCGGTHOGMIy2g1TGy31mahrh4jq0btz3BJLD8KorVs0L1YhbWXxgcKsgjhbOwt4ecA/+Ci9d8M7m0Gft+iQchZC63/mw4Fxktq8O4cIuNSZjivBouozoHu2GDoimIKAmFxnJ5Gnwfz3a0L/46x7zzpnnwgy4DopIZKXwozHUXK3waiyu96e7Uc+pWiMhRCDLEMAuWD68hAOY2HdxRRLkal4k3B9nPocs0rn4gxVnnuaI10087cUwfkcGSPJpEe3nSO+G9PaN2HPZ1UmB8sEziTcxk2uU5nE7UR2nRdsYDRkXKBZsNywFlwpNkVXZ2gXhNln6bd2Yr5ZbDW/jMLu0Kolnq8m58Ame0wB8DiPCwD8WL5yQiygOKmEdciyXoX3GIW0PkiZdSnKj9dqGeRnaSmBqMaT1mSyJXwRXDoIFf9aP3fvDFU//at3hRe6b8X5ObIfBecSu83kBTdpcXPRRDPSj3CxU+Q88PMLv3RPTiDjugx2oyUCV/gvGQ+PJ9qeF1COUtJ4tAQcanIrZEVH2BfGnj8oIfXiIh5V53zO6/TS2nL9HCxMuZsgidI6ZCiDiJnYqp8LzcBIun0pKqP0Z4pQE/vRH40eQrOeyzBo1HIKCGT9tfnZkSmjCsqAC28HoKsFhYSvf9h3TXDCJ6/qNJPc+5mIXsulHtzCGtfB0HbmqLHdXiS5DMQx5oMgc7jPBMPvd/L5lg7jb4jFLVo7vj3GfD9awEyiFSLkoiNd/CAZdDXmARroyiUJAFb8V2EYlwy0D288oS9HZYUm9HT5Ai4igkC7luD42LV/YOkQ8G7aPJoaMcyKUUJ6vRodctob/ruSeKPA34dH3wBdeIY+bT8rDogFoxhzZr4h6LPxyYRUDI23/874pxLpKEAhdLshSrhLtNBbLMDvA1IPXu0M056iWPB9MTpsTF2Ze65XNWxXwRPgr+iyZKW+J8WsDoNl5Vb6E8JuMGpGCzoKIqGsIJplEKoWA51VJo9gtsuPqNknPNMm/vECUjVnZ7Qve7JBev10R9esR/B7XEovej/7DisGelz5PjDdX80WMdW7o6B7gJrbyiAlkPp/s6iQ0T39tifTbUrzR9O+KvaGpX2a6nVBmCwdBpi+Yw8K9GdzgTEKhlT075CLVD0sjwYSTO4xqXHMUsS1r5cur+OHcXVKdun4FpQqQeGnJgXvHegpUSqKaln4PGY5jnMw7mtc5ifbnBxNB6Mwjk//LrkJYZMpoGHKQOlR2Kf2yO9JdZiakShj3c5L+EaFcPHEYNSBUSDDMql673PXsuVjfs1N/o2E5uQLfAKgFCpoSsbVTlC3bsO2fPeLinlYQD9Wlzki4awcoEshW2Ot72UPYZU3vEL6p5MnXZ8il4yQ0IkM8FBd27psNTbK9bfs4arphrDWySuIxrp+l/jy6fa/CNnAPaGN2p0clxTkHPlP5qivzYVrvp4jhZ5xbu4/Jp/CVCnogbSN0ZrpZx7KDxnu9i25NSgRk8VjLay9OovVd7nr8+znqaQlWnHRjZtIvY2NhVmHbJCvu48P0Uxu+L7djDwM0Ded/slOQT5fdH74fHR7JWq1vv77QEewtElfENxNlqYv5hkRMulV+3p0gYflYY7BpZTs3qgYEbmgNYdc0t7KE5DS21GljXm2RysS5xtrElMcDDNeeFUBJLzZf/zUqK3hOJA5tnM605MbYGR+9T3P5bjT90aNX16RFyvZgBSyZ3a+bC8wJcb1j5RKcPspCxPFfg+fmILP7e2RG6TB0jzx9GAXiOHAar7+FCDEpzJp+pCg5AZBJkymgaj2Nkfrp67l+eeXvzzfTtHyO2hLYvr0ssLEisflntqc6wnHv+0iVrSmVKc4gqHvPMJTMZir7cvXpsF3m0zQYhZfjPqgs1Us86hFzunb+J5Yf/NkhqwAkp7iKMAoi17M2TfgSfl8RrNa4zr+NRc8UN9loRAgDimu0phQkxWXQdg8O3Ml4YBRM0o5htkCW/cG9V40eItt4mtoag8zfuMh3V0seolv/vCcwbHc2X0yvILrlekIByoW95VZCJx6uJtVwMQsLRUUdbpPBQ+lxkjM3BczDnaSuUtLrS2iQV8CIyelYNVGqlj+mIHtP0/9vxQAVjnsV2sUnlPAVkoSa/177G+5dOQcZtSXGNp2TpeCcNtpenh8mB4IUh75D6LjY9o9ZaL073wLCHf4HZHkcI4FfnL5PnHqbPjog1dKa9B3/qdQ/x2mFZmJagYhY2frtY7RegRjn+/X1XbV9xUv8gNhWFQCHcmEHDIpJkmUTufX/4Bby3jTiJwlJiK5qC14+0obZvCjf4bb71pU0IQi2mGsAP9weHbI+lCtKPsu9/9I1nqmQhF3FGi87AF3jyQF37eq8UQl2nW9bClpVYuJXHnz+0TdIuA3JeywSvcruKaRGre2KsBQfAg/fOyCJ2mbmgx/g80PNg9BCQgvb++0Fm/n9cjHqdnZkQRsYwIwxrc4QBaUrZZq/AUc3QBoheoVjPNszRtHntrsP8369m7+YHUUFy4dHnepbVzgaRwo4bf58v1TrGpY1e+AJnH0Z9/dxjIxarDSbrupUoBfGS8RFbxFn5uHuW5luT37gyCfgBcZQhJTVfopaO+vYYmLeLdWfzJX9wbBrsoD/Bl67HESND8HcxFah44DOu610+FUHbbZMDXsfUitMAwI/L2uD/sJYUgwC2VlRimh8BbohDwC13Dq7JVPSBhmXarNImbyB88qSQ3Fe1gtkbdXgNMxFtKu4XEE0acV71+3LiNJ85YldVDfP3DNFWH/sixyyHZfppaAfSwUu4Di6hfFi4iHlDnvjIlnmn1XUSg+tgTkLBe0rGZ1RkxSnpsiPrR4ABfh6yhQwp/jgWpmTSlso4Mp84l0ech2O/LzD8cjOn3Oc/lgc0WUf0iWDgNDlQDP0WCbTzlKbk73eG5BbA+8wG72eY63iq74jEWl9EAZMwy1I93oZD1utPHhLyUT1iJ5271ILpNo7AEFJovy69Aw1apGt43u8MPkX3JyFDQFZNbIAJR4mQ97mZcB+JpLnj4cUPDfPPZL1o36Np+g8A06iLwBHCU34LNjZYm34L1N6saCbNg901MDKEeNA2qg3t/yW05CmCgptugBXF9wbb94C+XLM49AnVckEfuYfk8gBvYDESQp3G4DZm3TDD1eyMWaIk2ujimUTZuXPeAXBLD0yQl5lARkJF+i1tbsMvO2936KVyCp/h6kSVxPAs//kLB3/gskjU3r0ndrNhrqW6ahgTlHAlXuowS06C4CC6w2CSK1Ax88b1h5WS6Qot3pnri5Y46kI+YYaQinKRhQqTZxUHu+GvBq172K7fLu6j5LedpJFfMDsQ718dkg//GeqQusMTJWE4z0H1uic22kJpUwHOPzwW46lhrvZw22KS4SPBJG5/A2hirCy2W+CCKVxNvlM2IjhQaeyaslkp3kvTFwSzTBc/FWVrz4ZBLBQyEIjMJ8cobPQyReCu8/aCfDjeqj0/82XdlXsiHTw1Xu0zE2pU5yRuvqBTH7T4VKa2MarcX9FKVuLcf2J42QefcxG0AxpAp2FvbjCJ3b/auHDz3qLMj2bLCbYv/lF+92SkjqkNx585lskfIN4rB7+tT0JvCWq6ngYGMfv0+HU/Oy1+3tU8MVC36eRafWiVbqSMe6K4cDvjCmH/U2OZteZ8VCOZoFbizizxNOEQ5igFu/lMY8aqETUeHDGpziHTRK3OxyRIbD+uXsJTHL5N0kpTC6iCVczrjbBmtvrGPdqgPEbrf3Ja273WmAyS/McfoofFTX7gt65hyA6BMM5LGwgDOT0jmwwtg5SUyYrQ0+C2BcTnALYbATGy4t/wKZSsBclAHO/1X7ozZpse/Qs2VAefqb8dh1jrC/b4gKqOOdjLUM+VIRkZxtJ765PwvR0EgAoQEZu7PY3T8bNZz6HY1yQZEWuwfZgpKLbwxVM4Oy6TQcTW8qZZKwl0neL2OeMsJ3HLP3enfYMvCGNPQ8Rjh4epzYRQANtIWx3WqWUTZwR4LZZJrMoWIhE6sr6nD/0X83BwBDjX82HDPZVaCI3LscqFd7l54xrf1FLluXUfbEDAZnTzCZKH4X0PmbvkoVdjqPk+7EsqTlMXrEib1Q0kBHnk4gyHcRcRqhG/msGjsY/vZFA7OivMoHq8DrqscqPtx7PhdQ0CTTe/zhU3DmIQf25pS4q/cFGdrV7kyKmDvbFvwYXxt9xbFxscx1hDP9mEB7qXk7IkKpO8VPJnbFLbD+HtITMMS9WrEXwYYmenrqGJ+ijNYRL3sG+R2SSfNV1NcxzJlDvYmnF7/lpNyDOe+5PoCqYpPQqtEswPAV4DI/khsSYQEjddI+htzfqWsqWPXXaI2moVHxbOHHFt0XlMFSopbS5GGP1RoYfBVTL3vz2WhJT6uRPKoBzV1aBZRHQkgy+t9OOZTG5gEaTWs25cRDCUwK1L429080mBNwW8BzfnPnvfd6+GItBwwmjhJ3vCnp/7sWZqj9Ln9Ck58ZvvP+m0XJoIcG7eIP3r6aGCPNNp94Li33xOqKB4x+wMxmgBDJb1oHq7gkw6w7CK5+ZShBcF0dgwmzXao1nZODq+i46cmBP60afb3TjiRMaD1QkPmOu4OcO4XGRmazN3y08Lrc4YTra+VfUSzCF5kUFjsndwRyOb7t77eIX8oqv5e9zND3Gg/71ZdTTtiM6kfRYoppDEniRGKRVJYt63owiAIOgsDr97TTaDASbbfdVtAvPSUy/5MkjK+MWty8XSuul3IoUJBfPQS3pyXxGe3XG79y9CCb0sK9IkUeYW2jd1BwNmXifrGEEYissRhTr9F+KhdNEVQmFc3a3U/BfJiHjI9CfDXPO2rbbNNfeHJwiesVtuK+0FGQDuSo/lgLkauhKs0VLdmTmXzETVF8MniAOo6CZ5E+WC2E6LPUul1LdywocAWRJKOSo7o9iLkyq1ls0fRmdq/TzwxsKsw7ZIV91QsuCy9uQ0SgrTHdhCRcL10OezBFb6aVPR3DPyH9+s3jDDkx/xnrwVjExRxHoOtwMTHGSUfEIR87Z8eL50wOQ+MIVlaSy/9ijkqShrHyeiMKdLXyC/BcgOTB8z3HnvRrEsAcJw8kOc5UwMvwLHr4v1ExNfUaGAIPXEZWSS67pZ1xami/M+uulghSvCFD29dmBHs5UEPDDwOWoa//D4AhxTB+usGFH61BYgjJrQBgqyVFSDUMsJjRLS/DnSakg2GdECwXesZCTZNnUytWC3NALguKYiSnfq2dsAaACU+2U5pk5S92nKpma3gbgZKjiTpMLAZcAS2IIGjS371yi7zesTLC7deS+ndyMNEhn689yFd2BCHbnMp51qY74J+jgvzt4Kha7LWaqN3q6XaxPcAWj4LrjGYN1PBEDbNoN0Jn5QqBGmM2RKALWUo712JijF6f4ALmG52/6176TYFTvtIX8RSqnqWlSL+ZAAAAAfWNhVmHbJCvugAN+hR9LDIiZAAMLGwqzDn3vel5z62Bb575oBY6SC5v81GQQrnPyiY+EtbmKiQiqqFiKkpumpBLURjzc/OFXH5Alc+1DrH57XoqcWnyXU5ljB7mmAAAKbU+43xnQ+PWfSZtmaptcKxSlnugW55SJM7BN/4DRjsZN+mX9pr+8Vy7Vlrqf1HW7Urq61ZHmr+wMGnpgAE7Aq0h/kNikH8BOy+5WuPTq0Tv50tma5uG5fsAnHmo2tV+Vi/X+skSSDFXhEOw6IuDlGj9ESm5UuubjzO1e+MKRbwmWA06BAzB3UyTDFSlz2+47i/biD5l3NSSIguE+Q44YD+yXQXUWk5uDyj0Z5mStizJWxZkrYsyVsWZK2LMlbFmStizJWxZkrYsyVsWZK2LMpGrX1SIcxCrIdXzNqinJXm8ERpk4b8Gz3v4j65cdso0nrwILcJ/Vlw8nxsHHgfJIMF0iwapZpdUpTsk7CJZRlEcCH+Fzsr7dVw1SK4FQbjcXnKPkNUe9OtUvAz0SIrJ4X5BZSignGrK6Yx7UQ+3qBq1L0sKYoMGmml98evH1P+0cda6yPLkGC8AASeHZkqFxRETud+xcBMxTLZJnjlp4BUThg4fYXx/A0yGrrpmNS39fRRYQEwb/lb4P3lJfvCL7luLMXfIPZQkCkbTPEW9wMj9Pvl6UzJQ3knP2xggetu2BDvnE0y7zf2DAe39C/uvkfklMIMOf5a+m9LfYjkBJIuTJuvBz1I7F1rF0eIoXR4ihdHiKF0eIoXR4ihdHiKF0eIoXR4ihdHiKGHEcr47qrexsZGyQfRMOT3k5bCNeaNcfsCu3ZP0yq9g71X/j5exOVlBrMBfYSZeGrhM6lt2xgNLjeP+SYNC2pE9tBfY8KW0yNSIP6ZClOVDkjE0m+pAE/ZUj+wJs3uOWqqZtM7ZH/bmyU6lAaiy2fR/n+wju/Ko78wSgAWYJjSJf4ccUsmKOsIM2Xw0nWyk7hUUErXHd+JqzsuUOKfWUg+TWV3szyBT/lrAtekrfGml+Keb4DpS4fu1Awi0WjtzptATWb96R0vmH4lUTJaPU5Ch6cQWCeToGZ+6BmfugZzk+sAksnUKMnUb3fslNDEX40jQnZTIRXiABFbWGho3HCzq9R9zBAcGPqKxID5zXvgfmzP+p3yYWjOTuuqwBu6F/ilcHyYymAAAAAAAAAAAA" alt="Neem Karoli Maharaj Green Nursery BharatPe UPI QR Code" style="display:block;width:100%;height:auto;max-width:100%;object-fit:contain;border-radius:10px" />
+          </div>
+          <p style="font-weight:800;color:#166534;font-size:14px">ऊपर दिया गया QR कोड किसी भी UPI ऐप (PhonePe / GPay / Paytm) से स्कैन करके भुगतान करें।</p>
+          <p style="font-size:13px">UPI ID: <strong id="displayUpiId">BHARATPE2H0E0T6Z3P47445@unitype</strong></p>
+
+          <!-- सीधा 'मैंने भुगतान कर दिया है' बटन (जिस पर क्लिक करते ही UTR व स्क्रीनशॉट खुलेगा) -->
+          <button id="paymentDoneButton" type="button" class="btn" style="display:block;width:100%;max-width:340px;margin:12px auto;padding:13px 16px;font-size:15px;font-weight:900;background:linear-gradient(135deg,#16a34a,#15803d);box-shadow:0 4px 14px rgba(22,163,74,.35)">
+            ✅ मैंने भुगतान कर दिया है / Payment हो गया
+          </button>
+        </div>
+
+        <div id="postPaymentForm" style="display:none">
+          <div id="paymentProofSection" class="status" style="display:none;background:#fffbeb;border:2px solid #f59e0b">
+            <h3 style="margin-top:0;color:#92400e">📸 भुगतान स्क्रीनशॉट व UTR नंबर दर्ज करें</h3>
+            <label>12 अंकों का UPI UTR / ट्रांजैक्शन नंबर (अनिवार्य) *</label>
+            <input id="paymentUtrNumber" type="text" required placeholder="जैसे 432109876543" minlength="10" maxlength="16">
+            
+            <label>भुगतान का स्क्रीनशॉट चुनें (अनिवार्य) *</label>
+            <input id="paymentProofFile" type="file" accept="image/*" required>
+            <div id="paymentProofPreview"></div>
+          </div>
+          <button id="orderButton" type="submit" style="display:none;width:100%;margin-top:10px;padding:13px;font-size:16px">🚀 Submit &amp; Send Order</button>
+        </div>
+      </form>
+      <div id="orderStatus" class="status" style="display:none"></div>
+    </div>
+  </section>
+
+  <div id="floatingBottomCartBar">
+    <div>🛒 <strong id="barItemCount">0</strong> आइटम | कुल: <strong id="barTotalPrice">₹0</strong></div>
+    <button type="button" onclick="openCartModal()" style="background:#fff;color:var(--deep);border:0;padding:8px 14px;border-radius:10px;font-weight:900;cursor:pointer">कार्ट देखें ➔</button>
+  </div>
+
+  <a id="floatingWaWidget" href="https://wa.me/919887666626" target="_blank" rel="noopener" title="WhatsApp पर चैट करें">💬</a>
+
+  <section class="card" id="customerTracking">
+    <button id="closeTrackingModal" type="button" style="float:right;background:#fee2e2;color:#991b1b">✕</button>
+    <h2>📦 अपना ऑर्डर ट्रैक करें</h2>
+    <p style="font-size:13px;color:var(--muted)">ऑर्डर में दर्ज 10 अंकों का मोबाइल नंबर डालें:</p>
+    <form id="customerTrackingForm">
+      <label>मोबाइल नंबर</label>
+      <input id="trackingPhone" type="tel" required placeholder="10 अंकों का मोबाइल नंबर">
+      <button type="submit" class="btn" style="width:100%">मेरे ऑर्डर देखें</button>
+    </form>
+    <div id="customerTrackingStatus" class="status" style="display:none"></div>
+    <div id="customerTrackingResults" style="margin-top:12px"></div>
+  </section>
+
+  <section class="card" id="contact">
+    <h2>📞 संपर्क करें</h2>
+    <p>संपर्क नंबर: <a id="contactPhoneLink" href="tel:9887666626"><span id="contactPhoneText">9887666626</span></a></p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <a class="btn" id="contactCallBtn" href="tel:9887666626" style="flex:1">📞 कॉल करें</a>
+      <a class="btn" id="contactWaBtn" href="https://wa.me/919887666626" target="_blank" rel="noopener" style="flex:1">💬 WhatsApp</a>
+    </div>
+  </section>
+
+  <!-- एडमिन पैनल -->
+  <section id="owner">
+    <div style="max-width:1000px;margin:0 auto;display:flex;justify-content:flex-end">
+      <button id="ownerCloseButton" type="button" style="background:#fff;color:#000;margin-bottom:8px">✕ बंद करें</button>
+    </div>
+
+    <form id="loginForm">
+      <h2>🔐 नर्सरी एडमिन लॉगिन</h2>
+      <div class="admin-form-grid">
+        <div><label>📧 एडमिन ईमेल</label><input id="email" type="email" required placeholder="मालिक का ईमेल"></div>
+        <div><label>🔑 पासवर्ड</label><input id="password" type="password" required placeholder="पासवर्ड"></div>
+      </div>
+      <button type="submit" class="admin-primary-submit">🔓 एडमिन पैनल में प्रवेश करें</button>
+      <div id="ownerStatus" class="status" style="display:none;margin-top:10px"></div>
+    </form>
+
+    <div id="ownerPanelHeader" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+        <div>
+          <h3 style="margin:0;color:#123b27">🌿 नीम करोली नर्सरी — एडमिन डैशबोर्ड</h3>
+          <small id="audioStatusText" style="color:var(--green);font-weight:800">🔔 नए ऑर्डर पर अलर्ट: तैयार है</small>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+          <select id="ringtoneSelector" style="width:auto;margin:0;padding:6px 8px;font-size:12px">
+            <option value="zomato">🛵 ज़ोमैटो टोन</option>
+            <option value="swiggy">🍔 स्विगी टोन</option>
+            <option value="siren">🚨 सायरन</option>
+            <option value="melody">🌿 मेलोडी</option>
+          </select>
+          <button id="toggleAlertSoundBtn" type="button" style="padding:6px 10px;font-size:12px">▶️ टेस्ट</button>
+          <button id="muteToggleBtn" type="button" style="background:#edf5e9;color:var(--green);padding:6px 10px;font-size:12px">🔊 ऑन</button>
+          <button id="logoutButton" type="button" style="background:#dc2626;padding:6px 10px;font-size:12px">🚪 लॉग आउट</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="loudAlertBanner">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <strong>🚨 नया ऑर्डर आया है!</strong>
+        <button id="stopLoudAlertBtn" type="button" style="background:#fff;color:#dc2626;padding:6px 14px;font-size:13px">⏸️ आवाज़ बंद करें</button>
+      </div>
+    </div>
+
+    <div id="adminTabs" class="admin-tabs">
+      <button class="admin-tab active" type="button" data-tab="dashboard"><span>📊</span><span>डैशबोर्ड</span></button>
+      <button class="admin-tab" type="button" data-tab="orders"><span>🛒</span><span>ऑर्डर</span></button>
+      <button class="admin-tab" type="button" data-tab="stock"><span>🌱</span><span>स्टॉक</span></button>
+      <button class="admin-tab" type="button" data-tab="manageplants"><span>➕</span><span>नया उत्पाद</span></button>
+      <button class="admin-tab" type="button" data-tab="sales"><span>💰</span><span>बिक्री</span></button>
+      <button class="admin-tab" type="button" data-tab="settings"><span>⚙️</span><span>सेटिंग्स</span></button>
+    </div>
+
+    <div id="adminDashboardPane" class="admin-pane active">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <h2 style="margin:0">📊 आज का डैशबोर्ड</h2>
+        <button type="button" onclick="loadAdminAll()" style="padding:6px 12px;font-size:12px">🔄 रिफ्रेश</button>
+      </div>
+      <div id="ownerStats">लोड हो रहा है…</div>
+    </div>
+
+    <div id="adminOrdersPane" class="admin-pane">
+      <h2>🛒 ग्राहक ऑर्डर प्रबंधन</h2>
+      <input id="adminOrderSearchInput" type="search" placeholder="🔍 नाम, मोबाइल या ऑर्डर ID खोजें…">
+      <div id="ownerOrders">ऑर्डर लोड हो रहे हैं…</div>
+    </div>
+
+    <div id="adminStockPane" class="admin-pane">
+      <h2>📦 स्टॉक प्रबंधन</h2>
+      <div class="stock-category-columns">
+        <section class="stock-category-card"><h3>🌱 पौधे</h3><div id="ownerPlantStockList">लोड हो रहा है…</div></section>
+        <section class="stock-category-card"><h3>🥬 सब्जियाँ</h3><div id="ownerVegStockList">लोड हो रहा है…</div></section>
+        <section class="stock-category-card"><h3>🛒 किराना व केक</h3><div id="ownerGroceryStockList">लोड हो रहा है…</div></section>
+      </div>
+    </div>
+
+    <div id="adminManageplantsPane" class="admin-pane">
+      <h2>🌱 उत्पाद स्टूडियो</h2>
+      <div class="plant-manage-buttons">
+        <button type="button" class="plant-manage-button active" data-manage-view="add-plant">🌱 नया पौधा</button>
+        <button type="button" class="plant-manage-button" data-manage-view="add-veg">🥬 नई सब्ज़ी</button>
+        <button type="button" class="plant-manage-button" data-manage-view="add-grocery">🛒 किराना/केक</button>
+        <button type="button" class="plant-manage-button" data-manage-view="edit">✏️ एडिट / डिलीट</button>
+      </div>
+
+      <div id="manageViewAddPlant" class="manage-view active">
+        <form id="newPlantOnlyForm" class="admin-form-grid">
+          <div><label>🌱 पौधे का नाम *</label><input id="pName" required></div>
+          <div><label>🏷️ प्रकार</label><select id="pType"><option value="देसी">देसी</option><option value="हाइब्रिड">हाइब्रिड</option></select></div>
+          <div><label>✨ किस्म</label><input id="pVariety"></div>
+          <div><label>💰 कीमत (₹) *</label><input id="pPrice" type="number" step="0.01" required></div>
+          <div><label>📦 स्टॉक *</label><input id="pStock" type="number" required value="100"></div>
+          <div><label>📷 फोटो</label><input id="pImage" type="file" accept="image/*"></div>
+          <div class="full-span"><label>📝 विवरण</label><textarea id="pDesc" rows="2"></textarea></div>
+          <div class="full-span"><button type="submit" class="admin-primary-submit">💾 पौधा सेव करें</button></div>
+        </form>
+        <div id="newPlantOnlyStatus" class="status" style="display:none"></div>
+      </div>
+
+      <div id="manageViewAddVeg" class="manage-view">
+        <form id="newVegOnlyForm" class="admin-form-grid">
+          <div><label>🥬 सब्ज़ी का नाम *</label><input id="vName" required></div>
+          <div><label>🏷️ प्रकार</label><select id="vType"><option value="देसी">देसी</option><option value="हाइब्रिड">हाइब्रिड</option></select></div>
+          <div><label>✨ किस्म</label><input id="vVariety"></div>
+          <div><label>⚖️ यूनिट</label><select id="vUnit"><option value="kg">किलो (Kg)</option><option value="gram">ग्राम (Gram)</option></select></div>
+          <div><label>💰 कीमत (₹) *</label><input id="vPrice" type="number" step="0.01" required></div>
+          <div><label>📦 स्टॉक *</label><input id="vStock" type="number" step="0.25" required value="10"></div>
+          <div class="full-span"><label>📷 फोटो</label><input id="vImage" type="file" accept="image/*"></div>
+          <div class="full-span"><label>📝 विवरण</label><textarea id="vDesc" rows="2"></textarea></div>
+          <div class="full-span"><button type="submit" class="admin-primary-submit">💾 सब्ज़ी सेव करें</button></div>
+        </form>
+        <div id="newVegOnlyStatus" class="status" style="display:none"></div>
+      </div>
+
+      <div id="manageViewAddGrocery" class="manage-view">
+        <form id="newGroceryOnlyForm" class="admin-form-grid">
+          <div><label>🛒 आइटम का नाम *</label><input id="gName" required></div>
+          <div><label>🏷️ कैटेगरी</label><select id="gCategory"><option value="किराना स्टोर">किराना स्टोर</option><option value="केक & बेकरी">केक & बेकरी</option><option value="कोल्ड ड्रिंक्स">कोल्ड ड्रिंक्स</option></select></div>
+          <div><label>✨ ब्रांड</label><input id="gVariety"></div>
+          <div><label>💰 कीमत (₹) *</label><input id="gPrice" type="number" step="0.01" required></div>
+          <div><label>📦 स्टॉक *</label><input id="gStock" type="number" required value="50"></div>
+          <div><label>📷 फोटो</label><input id="gImage" type="file" accept="image/*"></div>
+          <div class="full-span"><label>📝 विवरण</label><textarea id="gDesc" rows="2"></textarea></div>
+          <div class="full-span"><button type="submit" class="admin-primary-submit">💾 किराना आइटम सेव करें</button></div>
+        </form>
+        <div id="newGroceryOnlyStatus" class="status" style="display:none"></div>
+      </div>
+
+      <div id="manageViewEdit" class="manage-view">
+        <div class="manage-category-columns">
+          <div class="manage-category-card"><h3>🌱 पौधे एडिट</h3><div id="adminPlantEditorPlant"></div></div>
+          <div class="manage-category-card"><h3>🥬 सब्जियाँ एडिट</h3><div id="adminPlantEditorVeg"></div></div>
+          <div class="manage-category-card"><h3>🛒 किराना एडिट</h3><div id="adminPlantEditorGrocery"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="adminSalesPane" class="admin-pane">
+      <h2>💰 बिक्री हिसाब</h2>
+      <div class="metric-grid">
+        <div class="metric"><div class="metric-label">कुल बिक्री</div><div class="metric-value" id="salesTotalRevenue">₹0</div></div>
+        <div class="metric"><div class="metric-label">कुल ऑर्डर</div><div class="metric-value" id="salesTotalOrders">0</div></div>
+      </div>
+      <div id="ownerSalesList">लोड हो रहा है…</div>
+    </div>
+
+    <div id="adminSettingsPane" class="admin-pane">
+      <h2>⚙️ वेबसाइट कंट्रोल</h2>
+      <form id="siteSettingsForm" class="admin-form-grid">
+        <div><label>नर्सरी का नाम</label><input id="settingNurseryName" required></div>
+        <div><label>संपर्क नंबर</label><input id="settingPhone" required></div>
+        <div><label>UPI ID</label><input id="settingUpiId" required></div>
+        <div><label>UPI नाम</label><input id="settingUpiName" required></div>
+        <div><label>न्यूनतम पौधे मात्रा</label><input id="settingMinPlantQty" type="number" value="25"></div>
+        <div><label>न्यूनतम सब्जी मात्रा (kg)</label><input id="settingMinVegQty" type="number" step="0.25" value="1"></div>
+        <div><label>न्यूनतम किराना मात्रा</label><input id="settingMinGroceryQty" type="number" value="1"></div>
+        <div><label>फ्री डिलीवरी किमी</label><input id="settingPlantFreeKm" type="number" value="5"></div>
+        <div><label>डिलीवरी रेट (₹/किमी)</label><input id="settingPlantDeliveryRate" type="number" value="10"></div>
+        <div><label>दुकान स्थिति</label><select id="settingShopStatus"><option value="open">🟢 खुली है</option><option value="closed">🔴 बंद है</option></select></div>
+        <div class="full-span"><button type="submit" class="admin-primary-submit">💾 सेटिंग्स सेव करें</button></div>
+      </form>
+      <div id="siteSettingsStatus" class="status" style="display:none"></div>
+    </div>
+  </section>
+</main>
+
+<div class="mobile-store-nav">
+  <button type="button" class="mobile-store-link active" data-store-action="home"><span>⌂</span><small>होम</small></button>
+  <button type="button" class="mobile-store-link" data-store-action="account"><span>📦</span><small>ट्रैक ऑर्डर</small></button>
+  <button type="button" class="mobile-store-link" data-store-action="cart"><span>🛒</span><small>कार्ट</small><b id="mobileCartCount">0</b></button>
+</div>
+
+<footer>
+  <h3 id="footerNurseryName">🌱 श्री नीम करोली महाराज ग्रीन नर्सरी</h3>
+  <p id="footerAddressText">📍 मीणा की ढाणी, चारावास, झुंझुनू, राजस्थान</p>
+  <p>📞 संपर्क: <a id="footerPhoneLink" href="tel:9887666626"><span id="footerPhoneText">9887666626</span></a></p>
+</footer>
+
+<script>
+const SUPABASE_URL = 'https://knwpnjzwknnzdkyboeuy.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_ANudpZPHHiFcBeI3U7SaEA_QRzMOywA';
+const OWNER_UID = '1a014e64-4b85-4d2a-ba62-2cae5d9f10c9';
+const db = (window.supabase && typeof window.supabase.createClient === 'function')
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+  : null;
+
+let plants = [];
+let shoppingCart = [];
+let customerLocation = null;
+let deliveryDistanceKm = null;
+const NURSERY_LOCATION = { lat: 28.010476, lon: 75.653594 };
+
+const DEFAULT_SITE_CONFIG = {
+  nurseryName: 'श्री नीम करोली महाराज ग्रीन नर्सरी',
+  tagline: 'हरी सब्जियाँ • स्वस्थ पौधे • घर और खेत के लिए',
+  address: 'मीणा की ढाणी, चारावास, झुंझुनू, राजस्थान',
+  phone: '9887666626',
+  openingHours: 'सुबह 07:00 AM से शाम 10:00 PM',
+  shopStatus: 'open',
+  discountPercent: 0,
+  upiId: 'BHARATPE2H0E0T6Z3P47445@unitype',
+  upiName: 'Neem Karoli Maharaj Green Nursery',
+  minPlantQty: 25,
+  minVegQty: 1,
+  minGroceryQty: 1,
+  plantFreeKm: 5,
+  plantDeliveryRate: 10,
+  plantMaxDistance: 50
+};
+
+function getSiteConfig() {
+  try {
+    const saved = localStorage.getItem('nursery_site_config');
+    return saved ? Object.assign({}, DEFAULT_SITE_CONFIG, JSON.parse(saved)) : DEFAULT_SITE_CONFIG;
+  } catch (_) { return DEFAULT_SITE_CONFIG; }
+}
+
+function safe(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+// सख्त कैटेगरी पहचान: पौधा, सब्जी और किराना कभी मिक्स नहीं होंगे
+function isGrocery(p) {
+  const cat = String(p && p.category || '').trim().toLowerCase();
+  const bType = String(p && p.business_type || '').trim().toLowerCase();
+  return bType === 'grocery' || cat.includes('किराना') || cat.includes('grocery') || cat.includes('cake') || cat.includes('केक') || cat.includes('कोल्ड') || cat.includes('drink') || cat.includes('बेकरी');
+}
+function isVeg(p) {
+  if (isGrocery(p)) return false;
+  const cat = String(p && p.category || '').trim().toLowerCase();
+  return cat.includes('सब्जी') || cat.includes('सब्ज़ी') || cat.includes('veg');
+}
+function isPlant(p) {
+  return !isVeg(p) && !isGrocery(p);
+}
+
+function isGramVeg(p) {
+  const nameAndVariety = (p.name + ' ' + (p.variety || '')).toLowerCase();
+  return String(p.unit_type || '').toLowerCase() === 'gram' || /धनिया|पुदीना|मेथी|पालक|coriander|mint|fenugreek|spinach/i.test(nameAndVariety);
+}
+
+function distanceKm(lat1, lon1, lat2, lon2) {
+  const rad = d => d * Math.PI / 180;
+  const dLat = rad(lat2-lat1), dLon = rad(lon2-lon1);
+  const a = Math.sin(dLat/2)**2 + Math.cos(rad(lat1))*Math.cos(rad(lat2))*Math.sin(dLon/2)**2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+function applySiteConfigToUI() {
+  const cfg = getSiteConfig();
+  document.getElementById('pageTitle').textContent = cfg.nurseryName;
+  document.getElementById('headerNurseryName').textContent = cfg.nurseryName;
+  document.getElementById('footerNurseryName').textContent = '🌱 ' + cfg.nurseryName;
+  document.getElementById('footerAddressText').textContent = '📍 ' + cfg.address;
+  document.getElementById('footerPhoneText').textContent = cfg.phone;
+  document.getElementById('footerPhoneLink').href = 'tel:' + cfg.phone;
+  document.getElementById('contactPhoneText').textContent = cfg.phone;
+  document.getElementById('contactPhoneLink').href = 'tel:' + cfg.phone;
+  document.getElementById('contactCallBtn').href = 'tel:' + cfg.phone;
+  document.getElementById('contactWaBtn').href = 'https://wa.me/91' + cfg.phone;
+  const upiIdDisplay = document.getElementById('displayUpiId');
+  if (upiIdDisplay) upiIdDisplay.textContent = cfg.upiId;
+  const closedBanner = document.getElementById('siteClosedBanner');
+  if (closedBanner) closedBanner.style.display = cfg.shopStatus === 'closed' ? 'block' : 'none';
+}
+
+function fillSettingsForm() {
+  const cfg = getSiteConfig();
+  document.getElementById('settingNurseryName').value = cfg.nurseryName;
+  document.getElementById('settingPhone').value = cfg.phone;
+  document.getElementById('settingUpiId').value = cfg.upiId;
+  document.getElementById('settingUpiName').value = cfg.upiName;
+  document.getElementById('settingMinPlantQty').value = cfg.minPlantQty;
+  document.getElementById('settingMinVegQty').value = cfg.minVegQty;
+  document.getElementById('settingMinGroceryQty').value = cfg.minGroceryQty;
+  document.getElementById('settingPlantFreeKm').value = cfg.plantFreeKm;
+  document.getElementById('settingPlantDeliveryRate').value = cfg.plantDeliveryRate;
+  document.getElementById('settingShopStatus').value = cfg.shopStatus;
+}
+
+document.getElementById('siteSettingsForm')?.addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const newConfig = Object.assign({}, getSiteConfig(), {
+    nurseryName: document.getElementById('settingNurseryName').value.trim(),
+    phone: document.getElementById('settingPhone').value.trim().replace(/\D/g, '').slice(-10),
+    upiId: document.getElementById('settingUpiId').value.trim(),
+    upiName: document.getElementById('settingUpiName').value.trim(),
+    minPlantQty: Math.max(1, Number(document.getElementById('settingMinPlantQty').value) || 1),
+    minVegQty: Math.max(0.25, Number(document.getElementById('settingMinVegQty').value) || 0.25),
+    minGroceryQty: Math.max(1, Number(document.getElementById('settingMinGroceryQty').value) || 1),
+    plantFreeKm: Number(document.getElementById('settingPlantFreeKm').value) || 0,
+    plantDeliveryRate: Number(document.getElementById('settingPlantDeliveryRate').value) || 10,
+    shopStatus: document.getElementById('settingShopStatus').value
+  });
+  localStorage.setItem('nursery_site_config', JSON.stringify(newConfig));
+  applySiteConfigToUI();
+  loadPlants();
+  const stat = document.getElementById('siteSettingsStatus');
+  stat.style.display = 'block';
+  stat.textContent = '⏳ सेटिंग्स Supabase में सिंक हो रही हैं…';
+  try {
+    const mergedCms = Object.assign({}, remoteCmsConfig || {}, {
+      cmsxHomeTitle: newConfig.nurseryName,
+      cmsxHomeSubtitle: newConfig.tagline,
+      cmsxAllOrders: newConfig.shopStatus !== 'closed'
+    });
+    await db.from('site_settings').upsert({
+      id: 'public',
+      config: mergedCms,
+      updated_at: new Date().toISOString()
+    });
+    const { data: sharedRow } = await db.from('nursery_site_settings').select('settings').eq('id', '1').maybeSingle();
+    const sharedSettings = (sharedRow && typeof sharedRow.settings === 'object' && sharedRow.settings) ? sharedRow.settings : {};
+    sharedSettings.siteControl = Object.assign({}, sharedSettings.siteControl || {}, {
+      manualOrderOpen: newConfig.shopStatus !== 'closed',
+      orderScheduleEnabled: true
+    });
+    await db.from('nursery_site_settings').upsert({ id: '1', settings: sharedSettings });
+    remoteCmsConfig = mergedCms;
+    applyRemoteCmsRules();
+    stat.textContent = '✅ सेटिंग्स सुरक्षित और Supabase में सिंक हो गईं!';
+  } catch (err) {
+    stat.textContent = '✅ लोकल सेटिंग्स सेव हुईं (Supabase सिंक नोट: ' + (err.message || 'जाँचें') + ')';
+  }
+});
+
+async function loadPlants() {
+  const pList = document.getElementById('plantOnlyList');
+  const vList = document.getElementById('vegOnlyList');
+  const gList = document.getElementById('groceryOnlyList');
+  const cfg = getSiteConfig();
+  const minPlantLimit = Math.max(1, Number(cfg.minPlantQty ?? 25));
+  const minVegLimit = Math.max(0.25, Number(cfg.minVegQty ?? 1));
+  const minGroceryLimit = Math.max(1, Number(cfg.minGroceryQty ?? 1));
+
+  try {
+    const { data, error } = await db.from('plants').select('*').order('name');
+    if (error) throw error;
+    plants = data || [];
+    pList.innerHTML = ''; vList.innerHTML = ''; gList.innerHTML = '';
+
+    plants.forEach(p => {
+      const grocery = isGrocery(p);
+      const veg = isVeg(p);
+      const isGram = veg && isGramVeg(p);
+
+      let stepVal = grocery ? 1 : (veg ? (isGram ? 0.25 : 0.5) : 1);
+      let initialVal = grocery ? minGroceryLimit : (veg ? minVegLimit : minPlantLimit);
+      let unitLabelText = grocery ? `न्यूनतम ${minGroceryLimit} पीस` : (veg ? `न्यूनतम ${minVegLimit} किलो` : `न्यूनतम ${minPlantLimit} पौधे`);
+
+      const target = grocery ? gList : (veg ? vList : pList);
+      const numericStock = Number(p.stock_quantity) || 0;
+      const isSoldOut = (!p.is_active || numericStock <= 0 || numericStock < initialVal || cfg.shopStatus === 'closed');
+
+      const card = document.createElement('div');
+      card.className = 'plant' + (isSoldOut ? ' sold-out' : '');
+      const imgHtml = p.image_url
+        ? `<img src="${safe(p.image_url)}" alt="${safe(p.name)}" loading="lazy">`
+        : `<div style="height:120px;display:flex;align-items:center;justify-content:center;background:#ecfdf5;font-size:36px;border-radius:10px">${grocery?'🛒':(veg?'🥬':'🌱')}</div>`;
+
+      const stockDisplay = `${p.stock_quantity} ${grocery ? 'पीस' : (veg ? 'किलो' : 'पौधे')}`;
+
+      card.innerHTML = `
+        <div>
+          ${isSoldOut ? '<span class="plant-badge-soldout">❌ समाप्त</span>' : ''}
+          ${imgHtml}
+          <h3>${safe(p.name)}</h3>
+          <div><span class="price-tag">₹${Number(p.selling_price).toFixed(2)} / ${grocery ? 'पीस' : (veg ? 'किलो' : 'पौधा')}</span></div>
+          <p class="stock-text">स्टॉक: ${isSoldOut ? '<b style="color:#dc2626">0 उपलब्ध</b>' : stockDisplay}</p>
+        </div>
+        <div class="card-stepper-box">
+          <div class="stepper-label"><span>मात्रा</span><span>(${unitLabelText})</span></div>
+          <div class="stepper-row">
+            <button type="button" class="stepper-btn minus-btn" ${isSoldOut ? 'disabled' : ''}>−</button>
+            <input class="card-qty-input" type="number" min="${initialVal}" max="${p.stock_quantity}" step="${stepVal}" value="${initialVal}" ${isSoldOut ? 'disabled' : ''}>
+            <button type="button" class="stepper-btn plus-btn" ${isSoldOut ? 'disabled' : ''}>+</button>
+          </div>
+          <button class="plant-buy-button btn" type="button" ${isSoldOut ? 'disabled' : ''}>
+            ${isSoldOut ? '🚫 उपलब्ध नहीं' : '🛒 कार्ट में जोड़ें'}
+          </button>
+        </div>`;
+
+      const qtyInput = card.querySelector('.card-qty-input');
+      card.querySelector('.minus-btn')?.addEventListener('click', () => {
+        let val = Math.max(initialVal, (Number(qtyInput.value) || initialVal) - stepVal);
+        qtyInput.value = veg ? val.toFixed(2).replace(/\.00$/, '') : Math.round(val);
+      });
+      card.querySelector('.plus-btn')?.addEventListener('click', () => {
+        let val = Math.min(numericStock, (Number(qtyInput.value) || initialVal) + stepVal);
+        qtyInput.value = veg ? val.toFixed(2).replace(/\.00$/, '') : Math.round(val);
+      });
+
+      if (!isSoldOut) {
+        const buyBtn = card.querySelector('.plant-buy-button');
+        buyBtn.addEventListener('click', () => {
+          const existingIdx = shoppingCart.findIndex(item => item.id === p.id);
+          if (existingIdx !== -1) {
+            shoppingCart.splice(existingIdx, 1);
+            buyBtn.textContent = '🛒 कार्ट में जोड़ें';
+            buyBtn.classList.remove('in-cart-remove');
+            updateCartBadge();
+            return;
+          }
+          const q = Number(qtyInput.value);
+          if (q < initialVal || q > numericStock) {
+            alert(`कृपया ${initialVal} से ${numericStock} के बीच मात्रा चुनें।`);
+            return;
+          }
+          shoppingCart.push({
+            id: p.id, name: p.name, price: Number(p.selling_price),
+            qty: q, veg: veg, grocery: grocery, isGram: isGram, image_url: p.image_url || ''
+          });
+          buyBtn.textContent = '✕ कार्ट से हटाएँ';
+          buyBtn.classList.add('in-cart-remove');
+          updateCartBadge();
+        });
+      }
+      target.appendChild(card);
+    });
+  } catch (err) {
+    pList.innerHTML = `<div class="status">डेटा लोड त्रुटि: ${safe(err.message)}</div>`;
+  }
+}
+
+function updateCartBadge() {
+  const totalCount = shoppingCart.reduce((sum, item) => sum + Number(item.qty || 0), 0);
+  const totalPrice = shoppingCart.reduce((sum, item) => sum + (Number(item.price) * Number(item.qty)), 0);
+  document.getElementById('barItemCount').textContent = totalCount;
+  document.getElementById('mobileCartCount').textContent = totalCount;
+  document.getElementById('barTotalPrice').textContent = '₹' + totalPrice.toFixed(2);
+  document.getElementById('floatingBottomCartBar').style.display = shoppingCart.length > 0 ? 'flex' : 'none';
+}
+
+function openCartModal(e) {
+  if (e) e.preventDefault();
+  const orderModal = document.getElementById('order');
+  orderModal.classList.remove('checkout-active');
+  renderCartModal();
+  orderModal.hidden = false;
+  orderModal.style.display = 'flex';
+}
+
+function closeOrderPopup() {
+  const orderModal = document.getElementById('order');
+  orderModal.hidden = true;
+  orderModal.style.display = 'none';
+  orderModal.classList.remove('checkout-active');
+}
+document.getElementById('closeOrderModal').addEventListener('click', closeOrderPopup);
+
+function renderCartModal() {
+  const container = document.getElementById('cartItemsContainer');
+  const orderModal = document.getElementById('order');
+  const cfg = getSiteConfig();
+
+  if (shoppingCart.length === 0) {
+    orderModal.classList.remove('checkout-active');
+    container.innerHTML = '<p style="text-align:center;font-weight:700">आपकी कार्ट अभी खाली है।</p>';
+    return;
+  }
+
+  let subtotal = 0;
+  let html = '<h4 style="margin:0 0 8px;color:var(--green)">🛍️ चुने हुए आइटम:</h4>';
+  shoppingCart.forEach((item, idx) => {
+    const itemTotal = item.price * item.qty;
+    subtotal += itemTotal;
+    const unitLabel = item.grocery ? 'पीस' : (item.veg ? 'किलो' : 'पौधे');
+    html += `
+      <div class="cart-line-item">
+        <div class="cart-item-placeholder">${item.grocery ? '🛒' : (item.veg ? '🥬' : '🌱')}</div>
+        <div>
+          <strong>${safe(item.name)}</strong> (${item.qty} ${unitLabel})
+          <div style="font-size:12px;color:var(--muted)">₹${itemTotal.toFixed(2)}</div>
+        </div>
+        <button type="button" onclick="removeFromCart(${idx})" style="background:#fee2e2;color:#b91c1c;padding:5px 8px;font-size:12px">✕</button>
+      </div>`;
+  });
+
+  const checkoutStarted = orderModal.classList.contains('checkout-active');
+  html += `<div style="margin-top:10px;padding:10px;background:#ecfdf5;border-radius:10px;font-weight:800;color:var(--deep);display:flex;justify-content:space-between"><span>सामान का कुल मूल्य:</span><span>₹${subtotal.toFixed(2)}</span></div>`;
+  html += `<button type="button" id="addMoreItemsBtn" style="width:100%;margin-top:10px;padding:11px;font-size:14px;background:#fff;color:#14532d;border:2px solid #16a34a;border-radius:10px;font-weight:900;cursor:pointer">🛍️ और सामान जोड़ें / और खरीदारी करें</button>`;
+  if (!checkoutStarted) {
+    html += `<button type="button" id="startCheckoutButton" style="width:100%;margin-top:8px;padding:12px;font-size:15px">📦 डिलीवरी के लिए आगे बढ़ें →</button>`;
+  }
+  container.innerHTML = html;
+
+  document.getElementById('addMoreItemsBtn')?.addEventListener('click', () => {
+    closeOrderPopup();
+    document.getElementById('storeViewTabs')?.scrollIntoView({ behavior: 'smooth' });
+  });
+
+  document.getElementById('startCheckoutButton')?.addEventListener('click', () => {
+    orderModal.classList.add('checkout-active');
+    renderCartModal();
+  });
+
+  document.getElementById('plantAmountDisplay').textContent = '₹' + subtotal.toFixed(2);
+  if (deliveryDistanceKm !== null) {
+    const fee = deliveryDistanceKm <= cfg.plantFreeKm ? 0 : Math.ceil((deliveryDistanceKm - cfg.plantFreeKm) * cfg.plantDeliveryRate);
+    document.getElementById('deliveryAmountDisplay').textContent = fee === 0 ? '₹0.00 (फ्री)' : '₹' + fee.toFixed(2);
+    const grand = subtotal + fee;
+    document.getElementById('grandTotalDisplay').textContent = '₹' + grand.toFixed(2);
+    document.getElementById('bharatpeTotalAmount').textContent = 'कुल देय राशि: ₹' + grand.toFixed(2);
+  }
+}
+
+function removeFromCart(idx) {
+  shoppingCart.splice(idx, 1);
+  updateCartBadge();
+  renderCartModal();
+  loadPlants();
+}
+
+function deliveryDetailsAreComplete() {
+  const name = document.getElementById('customer').value.trim();
+  const phone = document.getElementById('phone').value.replace(/\D/g, '');
+  const village = document.getElementById('village').value.trim();
+  const address = document.getElementById('address').value.trim();
+  return Boolean(name && /^\d{10}$/.test(phone) && village && address);
+}
+
+['customer', 'phone', 'village', 'address'].forEach(id => {
+  document.getElementById(id)?.addEventListener('input', () => {
+    const btn = document.getElementById('locationButton');
+    const ready = deliveryDetailsAreComplete();
+    btn.disabled = !ready;
+    btn.style.opacity = ready ? '1' : '.55';
+    btn.style.cursor = ready ? 'pointer' : 'not-allowed';
+    btn.textContent = ready ? '📍 मेरी लोकेशन शेयर करें' : '🔒 पहले डिलीवरी विवरण भरें';
+  });
+});
+
+document.getElementById('locationButton')?.addEventListener('click', () => {
+  const stat = document.getElementById('locationStatus');
+  if (!navigator.geolocation) {
+    deliveryDistanceKm = 1.0;
+    document.getElementById('bharatpePaymentBox').style.display = 'block';
+    renderCartModal();
+    return;
+  }
+  stat.textContent = 'GPS लोकेशन ली जा रही है…';
+  navigator.geolocation.getCurrentPosition(pos => {
+    const lat = pos.coords.latitude, lon = pos.coords.longitude;
+    deliveryDistanceKm = distanceKm(NURSERY_LOCATION.lat, NURSERY_LOCATION.lon, lat, lon);
+    customerLocation = { lat, lon, mapsUrl: `https://www.google.com/maps?q=${lat},${lon}` };
+    stat.textContent = `✅ दूरी: ${deliveryDistanceKm.toFixed(1)} किमी। नीचे QR कोड से भुगतान करें।`;
+    document.getElementById('bharatpePaymentBox').style.display = 'block';
+    renderCartModal();
+  }, () => {
+    // यदि डेस्कटॉप पर GPS ब्लॉक हो तो भी ग्राहक को QR पेमेंट करने दें
+    deliveryDistanceKm = 2.0;
+    customerLocation = null;
+    stat.textContent = '📍 लोकेशन मैनुअल पते से ली गई है। नीचे QR कोड से भुगतान करें।';
+    document.getElementById('bharatpePaymentBox').style.display = 'block';
+    renderCartModal();
+  }, { timeout: 10000 });
+});
+
+// ✅ 'मैंने भुगतान कर दिया है' बटन दबाते ही UTR व स्क्रीनशॉट वाली फाइल खुलेगी
+document.getElementById('paymentDoneButton')?.addEventListener('click', () => {
+  document.getElementById('postPaymentForm').style.display = 'block';
+  document.getElementById('paymentProofSection').style.display = 'block';
+  document.getElementById('paymentUtrNumber').focus();
+});
+
+document.getElementById('orderForm')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const cfg = getSiteConfig();
+  const utrNumber = document.getElementById('paymentUtrNumber').value.trim();
+  if (!/^\d{10,16}$/.test(utrNumber)) {
+    alert('⚠️ कृपया सही UTR नंबर दर्ज करें!');
+    return;
+  }
+  const file = document.getElementById('paymentProofFile')?.files[0];
+  if (!file) {
+    alert('⚠️ कृपया भुगतान का स्क्रीनशॉट चुनें!');
+    return;
+  }
+
+  const button = document.getElementById('orderButton');
+  const status = document.getElementById('orderStatus');
+  button.disabled = true;
+  status.style.display = 'block';
+  status.textContent = 'ऑर्डर और स्क्रीनशॉट भेजा जा रहा है…';
+
+  try {
+    const ext = file.type === 'image/png' ? 'png' : 'jpg';
+    const path = 'customer-submissions/' + Date.now() + '-' + Math.random().toString(36).slice(2, 7) + '.' + ext;
+    const { error: uploadError } = await db.storage.from('payment-proofs').upload(path, file, { contentType: file.type });
+    if (uploadError) throw new Error('स्क्रीनशॉट अपलोड त्रुटि: ' + uploadError.message);
+    const { data: pubData } = db.storage.from('payment-proofs').getPublicUrl(path);
+    const proofUrl = pubData?.publicUrl || '';
+
+    const subtotal = shoppingCart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+    const fee = (deliveryDistanceKm !== null && deliveryDistanceKm > cfg.plantFreeKm) ? Math.ceil((deliveryDistanceKm - cfg.plantFreeKm) * cfg.plantDeliveryRate) : 0;
+    const totalAmount = (subtotal + fee).toFixed(2);
+    const itemsSummaryText = shoppingCart.map(i => `${i.name} (${i.qty} ${i.veg ? 'kg' : 'pcs'})`).join(', ');
+    const totalQtyCount = shoppingCart.reduce((sum, i) => sum + Number(i.qty), 0);
+    const customerName = document.getElementById('customer').value.trim();
+    const cleanPhone = document.getElementById('phone').value.replace(/\D/g, '').slice(-10);
+    const fullAddress = document.getElementById('village').value.trim() + ', ' + document.getElementById('address').value.trim();
+
+    const distForNotes = (deliveryDistanceKm !== null ? Number(deliveryDistanceKm) : 2.0).toFixed(1);
+    const { data: insertedOrder, error: insErr } = await db.from('order_requests').insert({
+      plant_name: itemsSummaryText,
+      quantity: totalQtyCount,
+      unit_price: totalQtyCount > 0 ? Number((Number(totalAmount) / totalQtyCount).toFixed(4)) : Number(totalAmount),
+      customer_name: customerName,
+      customer_phone: cleanPhone,
+      customer_address: fullAddress,
+      delivery_address: fullAddress,
+      stock_items: shoppingCart.map(item => ({ id: String(item.id), qty: Number(item.qty) })),
+      notes: `CART_ORDER | UTR:${utrNumber} | TOTAL:${totalAmount} | DISTANCE:${distForNotes}km | PACK_MIN:7 | PROOF:${proofUrl} | MAPS:${customerLocation?.mapsUrl || ''}`,
+      status: 'pending'
+    }).select('id').single();
+
+    if (!insErr) {
+      for (const cartItem of shoppingCart) {
+        const matchedPlant = plants.find(pl => String(pl.id) === String(cartItem.id));
+        if (matchedPlant) {
+          const currentStock = Number(matchedPlant.stock_quantity) || 0;
+          const nextStock = Math.max(0, Number((currentStock - Number(cartItem.qty || 0)).toFixed(3)));
+          await db.from('plants').update({ stock_quantity: nextStock }).eq('id', cartItem.id);
+        }
+      }
+    }
+
+    if (insErr) throw insErr;
+
+    const createdOrderId = insertedOrder?.id ? String(insertedOrder.id) : '';
+    if (createdOrderId) {
+      localStorage.setItem('nursery_last_tracked_order_id', createdOrderId);
+      localStorage.setItem('nursery_last_tracked_phone', cleanPhone);
+    }
+
+    closeOrderPopup();
+    shoppingCart = [];
+    updateCartBadge();
+    loadPlants();
+
+    const successBanner = document.getElementById('globalSuccessBanner');
+    document.getElementById('successReceiptDetails').innerHTML = `
+      <b>ऑर्डर आईडी:</b> #${createdOrderId || 'नया'}<br>
+      <b>ग्राहक:</b> ${safe(customerName)} (${cleanPhone})<br>
+      <b>सामान:</b> ${safe(itemsSummaryText)}<br>
+      <b>कुल भुगतान:</b> ₹${totalAmount} (UTR: ${utrNumber})
+    `;
+    successBanner.style.display = 'flex';
+    if (createdOrderId) {
+      startCustomerLiveTracker(createdOrderId, true);
+    }
+  } catch (err) {
+    status.textContent = '❌ त्रुटि: ' + err.message;
+    button.disabled = false;
+  }
+});
+
+// ऑर्डर ट्रैकिंग
+document.getElementById('customerTrackingNav')?.addEventListener('click', (e) => {
+  e.preventDefault();
+  document.getElementById('customerTracking').classList.add('tracking-modal-open');
+});
+document.getElementById('closeTrackingModal')?.addEventListener('click', () => {
+  document.getElementById('customerTracking').classList.remove('tracking-modal-open');
+});
+document.getElementById('customerTrackingForm')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const phone = document.getElementById('trackingPhone').value.replace(/\D/g, '').slice(-10);
+  const box = document.getElementById('customerTrackingResults');
+  box.innerHTML = 'खोजा जा रहा है…';
+  const { data, error } = await db.from('order_requests').select('*').ilike('customer_phone', `%${phone}%`).order('created_at', { ascending: false });
+  if (error || !data?.length) {
+    box.innerHTML = '<div class="status">इस नंबर पर कोई ऑर्डर नहीं मिला।</div>';
+    return;
+  }
+  if (data[0] && data[0].id && typeof window.startCustomerLiveTracker === 'function') {
+    localStorage.setItem('nursery_last_tracked_order_id', String(data[0].id));
+    window.startCustomerLiveTracker(data[0].id);
+  }
+  box.innerHTML = data.map(o => `
+    <div class="order-item-card">
+      <strong>ऑर्डर #${o.id} • ${safe(o.status)}</strong>
+      <div>${safe(o.plant_name)}</div>
+      <div>राशि: ₹${o.total_amount || (o.unit_price * o.quantity).toFixed(2)}</div>
+    </div>
+  `).join('');
+});
+
+// एडमिन पैनल लॉगिन व नियंत्रण
+document.getElementById('adminPanelNav')?.addEventListener('click', () => {
+  document.getElementById('owner').classList.add('login-visible');
+});
+document.getElementById('ownerCloseButton')?.addEventListener('click', () => {
+  document.getElementById('owner').classList.remove('login-visible');
+});
+document.getElementById('loginForm')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const { data, error } = await db.auth.signInWithPassword({ email, password });
+  if (error || data.user.id !== OWNER_UID) {
+    alert('गलत ईमेल या पासवर्ड!');
+    return;
+  }
+  document.getElementById('loginForm').style.display = 'none';
+  document.getElementById('ownerPanelHeader').style.display = 'block';
+  document.getElementById('adminTabs').style.display = 'grid';
+  fillSettingsForm();
+  loadAdminAll();
+});
+
+document.querySelectorAll('.admin-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.admin-tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.admin-pane').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    const id = 'admin' + btn.dataset.tab.charAt(0).toUpperCase() + btn.dataset.tab.slice(1) + 'Pane';
+    document.getElementById(id)?.classList.add('active');
+  });
+});
+
+async function loadAdminAll() {
+  const { data: orders } = await db.from('order_requests').select('*').order('created_at', { ascending: false });
+  document.getElementById('ownerStats').innerHTML = `<div class="metric-grid"><div class="metric"><div class="metric-label">कुल ऑर्डर</div><div class="metric-value">${orders?.length || 0}</div></div></div>`;
+  document.getElementById('ownerOrders').innerHTML = (orders || []).map(o => `
+    <div class="order-item-card">
+      <strong>#${o.id} • ${safe(o.customer_name)} (${safe(o.customer_phone)})</strong>
+      <div>${safe(o.plant_name)} • स्थिति: <b>${safe(o.status)}</b></div>
+      <div>पता: ${safe(o.customer_address)}</div>
+    </div>
+  `).join('');
+}
+
+// मोबाइल व डेस्कटॉप नेविगेशन
+document.getElementById('menuToggleButton')?.addEventListener('click', () => {
+  document.getElementById('mainNavigation').classList.toggle('menu-open');
+});
+document.querySelectorAll('[data-info-target]').forEach(link => {
+  link.addEventListener('click', (e) => {
+    e.preventDefault();
+    document.querySelectorAll('#about, #plantCare, #plantTypes').forEach(s => s.classList.remove('nav-page-open'));
+    document.getElementById(link.dataset.infoTarget)?.classList.add('nav-page-open');
+    document.getElementById('mainNavigation').classList.remove('menu-open');
+  });
+});
+window.returnToHome = function() {
+  document.querySelectorAll('#about, #plantCare, #plantTypes').forEach(s => s.classList.remove('nav-page-open'));
+};
+document.getElementById('showPlantsTab')?.addEventListener('click', () => {
+  document.getElementById('viewPlantCategory').scrollIntoView({ behavior: 'smooth' });
+});
+document.getElementById('showVegTab')?.addEventListener('click', () => {
+  document.getElementById('viewVegCategory').scrollIntoView({ behavior: 'smooth' });
+});
+document.getElementById('showGroceryTab')?.addEventListener('click', () => {
+  document.getElementById('viewGroceryCategory').scrollIntoView({ behavior: 'smooth' });
+});
+document.querySelectorAll('.mobile-store-link').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (btn.dataset.storeAction === 'cart') openCartModal();
+    else if (btn.dataset.storeAction === 'account') document.getElementById('customerTracking').classList.add('tracking-modal-open');
+    else window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+});
+document.getElementById('storeProductSearch')?.addEventListener('input', function() {
+  const q = this.value.trim().toLowerCase();
+  document.querySelectorAll('.plant').forEach(card => {
+    card.style.display = card.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+});
+
+let remoteCmsConfig = {};
+
+async function syncSiteSettingsFromSupabase() {
+  try {
+    const { data, error } = await db.from('site_settings').select('config').eq('id', 'public').maybeSingle();
+    if (!error && data && data.config) {
+      remoteCmsConfig = data.config;
+    }
+  } catch (_) {}
+  applyRemoteCmsRules();
+}
+
+function applyRemoteCmsRules() {
+  const c = remoteCmsConfig || {};
+
+  // 1. Category Show / Hide switches from Android Admin App
+  const showPlants = c.cmsxPlantsVisible !== false;
+  const showVeg = c.cmsxVegVisible !== false;
+  const showGrocery = c.cmsxGroceryVisible !== false;
+
+  const plantSec = document.getElementById('viewPlantCategory');
+  const vegSec = document.getElementById('viewVegCategory');
+  const grocerySec = document.getElementById('viewGroceryCategory');
+
+  const plantTab = document.getElementById('showPlantsTab');
+  const vegTab = document.getElementById('showVegTab');
+  const groceryTab = document.getElementById('showGroceryTab');
+
+  if (plantSec) plantSec.style.display = showPlants ? 'block' : 'none';
+  if (vegSec) vegSec.style.display = showVeg ? 'block' : 'none';
+  if (grocerySec) grocerySec.style.display = showGrocery ? 'block' : 'none';
+
+  if (plantTab) plantTab.style.display = showPlants ? 'flex' : 'none';
+  if (vegTab) vegTab.style.display = showVeg ? 'flex' : 'none';
+  if (groceryTab) groceryTab.style.display = showGrocery ? 'flex' : 'none';
+
+  // Agar teeno band hon toh ek saaf message dikhayein
+  const tabsWrap = document.getElementById('storeViewTabs');
+  if (tabsWrap) {
+    tabsWrap.style.display = (showPlants || showVeg || showGrocery) ? 'grid' : 'none';
+  }
+
+  // 2. Homepage Title / Subtitle / Pages visibility
+  if (c.cmsxHomeTitle && String(c.cmsxHomeTitle).trim()) {
+    document.getElementById('headerNurseryName').textContent = String(c.cmsxHomeTitle).trim();
+  }
+  if (c.cmsxHomeSubtitle && String(c.cmsxHomeSubtitle).trim()) {
+    document.getElementById('headerNurseryTagline').textContent = String(c.cmsxHomeSubtitle).trim();
+  }
+
+  // 3. Column layouts (Desktop vs Mobile)
+  const isMobile = window.innerWidth <= 700;
+  const pCols = isMobile ? (c.cmsxMobilePlantCols || '3') : (c.cmsxDesktopPlantCols || '4');
+  const vCols = isMobile ? (c.cmsxMobileVegCols || '3') : (c.cmsxDesktopVegCols || '4');
+  const gCols = isMobile ? (c.cmsxMobileGroceryCols || '3') : (c.cmsxDesktopGroceryCols || '4');
+
+  const pList = document.getElementById('plantOnlyList');
+  const vList = document.getElementById('vegOnlyList');
+  const gList = document.getElementById('groceryOnlyList');
+
+  if (pList) pList.style.setProperty('grid-template-columns', `repeat(${pCols}, minmax(0, 1fr))`, 'important');
+  if (vList) vList.style.setProperty('grid-template-columns', `repeat(${vCols}, minmax(0, 1fr))`, 'important');
+  if (gList) gList.style.setProperty('grid-template-columns', `repeat(${gCols}, minmax(0, 1fr))`, 'important');
+
+  // 4. Category Order ON/OFF lock
+  const allOrdersOpen = c.cmsxAllOrders !== false;
+  const plantsOrderOpen = allOrdersOpen && (c.cmsxPlantsOrder !== false);
+  const vegOrderOpen = allOrdersOpen && (c.cmsxVegOrder !== false);
+  const groceryOrderOpen = allOrdersOpen && (c.cmsxGroceryOrder !== false);
+
+  if (!plantsOrderOpen && pList) {
+    pList.querySelectorAll('.plant-buy-button').forEach(btn => { btn.disabled = true; btn.textContent = '🔒 ऑर्डर बंद है'; });
+  }
+  if (!vegOrderOpen && vList) {
+    vList.querySelectorAll('.plant-buy-button').forEach(btn => { btn.disabled = true; btn.textContent = '🔒 ऑर्डर बंद है'; });
+  }
+  if (!groceryOrderOpen && gList) {
+    gList.querySelectorAll('.plant-buy-button').forEach(btn => { btn.disabled = true; btn.textContent = '🔒 ऑर्डर बंद है'; });
+  }
+}
+
+window.addEventListener('resize', applyRemoteCmsRules);
+
+async function silentBackgroundRefresh() {
+  try {
+    await syncSiteSettingsFromSupabase();
+    const { data, error } = await db.from('plants').select('*').order('name');
+    if (!error && Array.isArray(data)) {
+      const changed = JSON.stringify(data.map(x => [x.id, x.stock_quantity, x.selling_price, x.is_active, x.category])) !==
+                      JSON.stringify(plants.map(x => [x.id, x.stock_quantity, x.selling_price, x.is_active, x.category]));
+      if (changed) {
+        const searchVal = document.getElementById('storeProductSearch')?.value || '';
+        await loadPlants();
+        applyRemoteCmsRules();
+        if (searchVal) {
+          const q = searchVal.trim().toLowerCase();
+          document.querySelectorAll('.plant').forEach(card => {
+            card.style.display = card.textContent.toLowerCase().includes(q) ? '' : 'none';
+          });
+        }
+      }
+    }
+  } catch (_) {}
+}
+
+(async function initStorefront() {
+  applySiteConfigToUI();
+  await syncSiteSettingsFromSupabase();
+  await loadPlants();
+  applyRemoteCmsRules();
+  // हर 12 सेकंड में बैकग्राउंड में स्टॉक व सेटिंग्स अपने आप रिफ्रेश होंगी
+  setInterval(silentBackgroundRefresh, 12000);
+})();
+</script>
+
+<style id="v42-customer-live-tracker-style">
+#liveCustomerOrderTracker{
+  display:none;
+  margin:14px 0 18px;
+  padding:18px;
+  border-radius:20px;
+  background:linear-gradient(145deg,#052e16,#064e3b 60%,#0f5132);
+  color:#fff;
+  border:2px solid #34d399;
+  box-shadow:0 12px 32px rgba(6,78,59,.22);
+}
+.live-steps-row{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:6px;
+  margin:14px 0;
+}
+.live-step-pill{
+  background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.22);
+  border-radius:12px;
+  padding:8px 4px;
+  text-align:center;
+  font-size:11px;
+  font-weight:800;
+  color:#d1fae5;
+}
+.live-step-pill.done{
+  background:#16a34a;
+  border-color:#86efac;
+  color:#fff;
+  box-shadow:0 4px 12px rgba(22,163,74,.35);
+}
+.live-timer-box{
+  background:rgba(0,0,0,.28);
+  border:1px solid #6ee7b7;
+  border-radius:14px;
+  padding:12px 14px;
+  margin:12px 0;
+  text-align:center;
+}
+.live-timer-digits{
+  font-size:28px;
+  font-weight:900;
+  color:#fef08a;
+  letter-spacing:1px;
+  margin:4px 0;
+}
+</style>
+
+<script id="v42-customer-live-tracker-script">
+(function(){
+  const mainEl = document.querySelector('main');
+  if (!mainEl) return;
+
+  const trackerCard = document.createElement('section');
+  trackerCard.id = 'liveCustomerOrderTracker';
+  trackerCard.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <div>
+        <div style="font-size:12px;color:#a7f3d0;font-weight:800">🔔 लाइव ऑर्डर स्थिति (बेल व हिंदी वॉइस अलर्ट)</div>
+        <h3 id="liveTrackerOrderTitle" style="margin:2px 0 0;font-size:19px;color:#fef08a">ऑर्डर #—</h3>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <button type="button" id="toggleCustomerVoiceBtn" style="background:#fef08a;color:#14532d;padding:6px 11px;border-radius:9px;font-size:12px;font-weight:900">🔊 आवाज़ चालू</button>
+        <button type="button" id="hideCustomerTrackerBtn" style="background:rgba(255,255,255,.16);color:#fff;padding:6px 10px;border-radius:9px;font-size:12px">✕</button>
+      </div>
+    </div>
+
+    <div id="liveTrackerStatusBanner" style="margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.14);font-size:14px;font-weight:800;color:#fff">
+      जाँच की जा रही है…
+    </div>
+
+    <div class="live-steps-row">
+      <div class="live-step-pill" id="stepPill1">1. ऑर्डर मिला</div>
+      <div class="live-step-pill" id="stepPill2">2. स्वीकृत</div>
+      <div class="live-step-pill" id="stepPill3">3. कन्फर्म</div>
+      <div class="live-step-pill" id="stepPill4">4. डिलीवर</div>
+    </div>
+
+    <div class="live-timer-box" id="livePackingDeliveryTimerBox">
+      <div id="liveTimerPhaseLabel" style="font-size:12.5px;font-weight:800;color:#bbf7d0">⏳ पैकिंग व डिलीवरी समय गणना</div>
+      <div class="live-timer-digits" id="liveTimerClock">--:--</div>
+      <div id="liveTimerSubText" style="font-size:12px;color:#e2e8f0">दूरी (किमी × 3 मिनट) व पैकिंग समय के अनुसार समय चल रहा है</div>
+    </div>
+
+    <div id="liveTrackerDetailsText" style="font-size:12.5px;color:#d1fae5;line-height:1.5"></div>
+    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+      <a id="liveTrackerWaHelpBtn" href="https://wa.me/919887666626?text=नमस्ते,%20मुझे%20अपने%20ऑर्डर%20के%20बारे%20में%20पूछना%20है।" target="_blank" rel="noopener" style="background:#25D366;color:#fff;padding:7px 12px;border-radius:9px;font-size:12px;font-weight:800;text-decoration:none">💬 सहायता के लिए WhatsApp</a>
+    </div>
+  `;
+
+  const searchCard = mainEl.firstElementChild;
+  if (searchCard && searchCard.nextSibling) {
+    mainEl.insertBefore(trackerCard, searchCard.nextSibling);
+  } else {
+    mainEl.prepend(trackerCard);
+  }
+
+  let customerVoiceEnabled = true;
+  let lastAnnouncedKey = '';
+  let activeTrackedOrder = null;
+  let trackerPollTimer = null;
+  let countdownTickTimer = null;
+
+  document.getElementById('toggleCustomerVoiceBtn')?.addEventListener('click', () => {
+    customerVoiceEnabled = !customerVoiceEnabled;
+    const btn = document.getElementById('toggleCustomerVoiceBtn');
+    if (btn) {
+      btn.textContent = customerVoiceEnabled ? '🔊 आवाज़ चालू' : '🔇 आवाज़ बंद';
+    }
+    if (customerVoiceEnabled) {
+      playSweetBell();
+      speakHindi('आवाज़ चालू कर दी गई है।');
+    }
+  });
+
+  document.getElementById('hideCustomerTrackerBtn')?.addEventListener('click', () => {
+    trackerCard.style.display = 'none';
+  });
+
+  function playSweetBell() {
+    if (!customerVoiceEnabled) return;
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const now = ctx.currentTime;
+      const chimeNotes = [
+        { freq: 880, start: now, dur: 0.22 },
+        { freq: 1174.66, start: now + 0.18, dur: 0.28 },
+        { freq: 1567.98, start: now + 0.38, dur: 0.45 }
+      ];
+      chimeNotes.forEach(n => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(n.freq, n.start);
+        gain.gain.setValueAtTime(0.35, n.start);
+        gain.gain.exponentialRampToValueAtTime(0.001, n.start + n.dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(n.start);
+        osc.stop(n.start + n.dur);
+      });
+    } catch (_) {}
+  }
+
+  function speakHindi(text) {
+    if (!customerVoiceEnabled || !('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'hi-IN';
+      utter.rate = 0.98;
+      window.speechSynthesis.speak(utter);
+    } catch (_) {}
+  }
+
+  function extractDistanceKm(order) {
+    const notes = String(order?.notes || '');
+    const m = notes.match(/DISTANCE:([0-9.]+)km/i);
+    if (m && Number(m[1]) > 0) return Number(m[1]);
+    return 2.0;
+  }
+
+  function extractPackingMinutes(order) {
+    const notes = String(order?.notes || '');
+    const m = notes.match(/PACK_MIN:(\d+)/i);
+    if (m && Number(m[1]) > 0) return Number(m[1]);
+    return 7;
+  }
+
+  function updateCountdownClock() {
+    if (!activeTrackedOrder) return;
+    const status = String(activeTrackedOrder.status || 'pending').toLowerCase();
+    const clockEl = document.getElementById('liveTimerClock');
+    const phaseEl = document.getElementById('liveTimerPhaseLabel');
+    const subEl = document.getElementById('liveTimerSubText');
+    if (!clockEl || !phaseEl || !subEl) return;
+
+    if (status === 'delivered' || status === 'completed' || String(activeTrackedOrder.notes || '').includes('DELIVERY_STATUS:delivered')) {
+      phaseEl.textContent = '🎉 ऑर्डर डिलीवर हो चुका है';
+      clockEl.textContent = '00:00';
+      subEl.textContent = 'आपका ऑर्डर सफलतापूर्वक पहुँचा दिया गया है।';
+      return;
+    }
+    if (status === 'cancelled' || status === 'rejected') {
+      phaseEl.textContent = '❌ ऑर्डर रद्द';
+      clockEl.textContent = '--:--';
+      subEl.textContent = 'यह ऑर्डर रद्द कर दिया गया है।';
+      return;
+    }
+
+    const distKm = extractDistanceKm(activeTrackedOrder);
+    const packMinutes = extractPackingMinutes(activeTrackedOrder);
+    const deliveryMinutes = Math.max(1, Math.ceil(distKm * 3));
+
+    const createdMs = activeTrackedOrder.created_at ? new Date(activeTrackedOrder.created_at).getTime() : Date.now();
+    const elapsedSec = Math.max(0, Math.floor((Date.now() - createdMs) / 1000));
+    const packTotalSec = packMinutes * 60;
+    const deliveryTotalSec = deliveryMinutes * 60;
+
+    let remainingSec = 0;
+    if (elapsedSec < packTotalSec) {
+      remainingSec = packTotalSec - elapsedSec;
+      phaseEl.textContent = `📦 पैकिंग समय (${packMinutes} मिनट) चल रहा है`;
+      subEl.textContent = `पैकिंग के बाद ${distKm.toFixed(1)} किमी दूरी (1 किमी = 3 मिनट के हिसाब से ${deliveryMinutes} मिनट) का डिलीवरी टाइमर शुरू होगा।`;
+    } else {
+      const delElapsed = elapsedSec - packTotalSec;
+      remainingSec = Math.max(0, deliveryTotalSec - delElapsed);
+      phaseEl.textContent = `🛵 डिलीवरी टाइमर (${distKm.toFixed(1)} किमी × 3 मिनट = ${deliveryMinutes} मिनट)`;
+      subEl.textContent = `पैकिंग पूरी! बाइक से ${distKm.toFixed(1)} किमी दूरी के अनुसार अनुमानित डिलीवरी समय चल रहा है।`;
+    }
+
+    const mins = Math.floor(remainingSec / 60);
+    const secs = remainingSec % 60;
+    clockEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
+
+  function renderOrderInLiveCard(order, playAlertIfChanged) {
+    if (!order) return;
+    activeTrackedOrder = order;
+    trackerCard.style.display = 'block';
+
+    const orderId = order.id;
+    const rawStatus = String(order.status || 'pending').toLowerCase();
+    const isDel = rawStatus === 'delivered' || rawStatus === 'completed' || String(order.notes || '').includes('DELIVERY_STATUS:delivered');
+    const isCancel = rawStatus === 'cancelled' || rawStatus === 'rejected';
+    const isConf = rawStatus === 'confirmed' && !isDel;
+    const isAcc = rawStatus === 'accepted';
+
+    document.getElementById('liveTrackerOrderTitle').textContent = `ऑर्डर #${orderId} • ${order.customer_name || 'ग्राहक'}`;
+
+    const p1 = document.getElementById('stepPill1');
+    const p2 = document.getElementById('stepPill2');
+    const p3 = document.getElementById('stepPill3');
+    const p4 = document.getElementById('stepPill4');
+    [p1, p2, p3, p4].forEach(p => p?.classList.remove('done'));
+
+    let bannerMsg = '';
+    let voiceMsg = '';
+    let stageKey = `${orderId}:${rawStatus}:${isDel}`;
+
+    if (isCancel) {
+      bannerMsg = '❌ आपका ऑर्डर रद्द कर दिया गया है।';
+      voiceMsg = 'आपका ऑर्डर रद्द कर दिया गया है।';
+      localStorage.removeItem('nursery_last_tracked_order_id');
+      if (trackerPollTimer) clearInterval(trackerPollTimer);
+      if (countdownTickTimer) clearInterval(countdownTickTimer);
+      const timerBox = document.getElementById('livePackingDeliveryTimerBox');
+      if (timerBox) timerBox.style.display = 'none';
+      alert('❌ आपका ऑर्डर #' + orderId + ' रद्द कर दिया गया है।');
+      setTimeout(() => { trackerCard.style.display = 'none'; }, 2500);
+    } else if (isDel) {
+      [p1, p2, p3, p4].forEach(p => p?.classList.add('done'));
+      bannerMsg = '🚚 आपका ऑर्डर डिलीवर हो गया है! धन्यवाद।';
+      voiceMsg = 'बधाई हो, आपका ऑर्डर डिलीवर हो गया है। नीम करोली नर्सरी से जुड़ने के लिए धन्यवाद।';
+      localStorage.removeItem('nursery_last_tracked_order_id');
+      if (trackerPollTimer) clearInterval(trackerPollTimer);
+      if (countdownTickTimer) clearInterval(countdownTickTimer);
+      const timerBox = document.getElementById('livePackingDeliveryTimerBox');
+      if (timerBox) timerBox.style.display = 'none';
+      setTimeout(() => { trackerCard.style.display = 'none'; }, 2000);
+    } else if (isConf) {
+      [p1, p2, p3].forEach(p => p?.classList.add('done'));
+      bannerMsg = '✅ आपका भुगतान कन्फर्म हो गया है और ऑर्डर तैयार किया जा रहा है।';
+      voiceMsg = 'आपका भुगतान कन्फर्म कर दिया गया है और आपका ऑर्डर तैयार किया जा रहा है।';
+    } else if (isAcc) {
+      [p1, p2].forEach(p => p?.classList.add('done'));
+      bannerMsg = '👍 आपका ऑर्डर स्वीकार (Accept) कर लिया गया है!';
+      voiceMsg = 'आपका ऑर्डर स्वीकार कर लिया गया है।';
+    } else {
+      p1?.classList.add('done');
+      bannerMsg = '⏳ आपका ऑर्डर मिल गया है, भुगतान की जाँच चल रही है।';
+      voiceMsg = 'आपका ऑर्डर मिल गया है, आपके भुगतान की जाँच चल रही है।';
+    }
+
+    document.getElementById('liveTrackerStatusBanner').textContent = bannerMsg;
+    const distKm = extractDistanceKm(order);
+    const packMin = extractPackingMinutes(order);
+    const delMin = Math.max(1, Math.ceil(distKm * 3));
+    document.getElementById('liveTrackerDetailsText').innerHTML =
+      `🛍️ <b>सामान:</b> ${safe(order.plant_name || '')}<br>` +
+      `📏 <b>दूरी:</b> ${distKm.toFixed(1)} किमी | <b>पैकिंग:</b> ${packMin} मिनट | <b>डिलीवरी समय:</b> ${delMin} मिनट (${distKm.toFixed(1)} × 3 मिनट)`;
+
+    updateCountdownClock();
+
+    if (playAlertIfChanged && stageKey !== lastAnnouncedKey) {
+      lastAnnouncedKey = stageKey;
+      playSweetBell();
+      speakHindi(voiceMsg);
+    }
+  }
+
+  window.startCustomerLiveTracker = function(orderId, announceNow = false) {
+    if (!orderId) return;
+    if (announceNow) lastAnnouncedKey = '';
+    if (trackerPollTimer) clearInterval(trackerPollTimer);
+    if (countdownTickTimer) clearInterval(countdownTickTimer);
+
+    const pollOnce = async () => {
+      try {
+        const { data, error } = await db.from('order_requests').select('*').eq('id', orderId).maybeSingle();
+        if (!error && data) {
+          renderOrderInLiveCard(data, true);
+        }
+      } catch (_) {}
+    };
+
+    pollOnce();
+    trackerPollTimer = setInterval(pollOnce, 5000);
+    countdownTickTimer = setInterval(updateCountdownClock, 1000);
+  };
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const savedId = localStorage.getItem('nursery_last_tracked_order_id');
+    if (savedId) {
+      window.startCustomerLiveTracker(savedId, false);
+    }
+  });
+})();
+</script>
+
+
+<script id="v45-utr-fraud-and-reupload-guard">
+(function(){
+  const USED_UTR_KEY = 'nursery_used_utr_registry_v1';
+  const USED_PROOF_KEY = 'nursery_used_proof_registry_v1';
+
+  function loadRegistry(key) {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(key) || '[]');
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveRegistry(key, list) {
+    try {
+      localStorage.setItem(key, JSON.stringify(list.slice(-300)));
+    } catch (_) {}
+  }
+
+  function computeFileFingerprint(file) {
+    return `${String(file.name || '').trim().toLowerCase()}|${Number(file.size || 0)}|${String(file.type || '').toLowerCase()}`;
+  }
+
+  function isValidScreenshotFile(file) {
+    if (!file) return { ok: false, reason: 'कृपया भुगतान का valid स्क्रीनशॉट चुनें।' };
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!allowedTypes.includes(String(file.type || '').toLowerCase())) {
+      return { ok: false, reason: 'केवल JPG, PNG या WebP स्क्रीनशॉट मान्य है।' };
+    }
+    if (!file.size || file.size < 1500 || file.size > 5 * 1024 * 1024) {
+      return { ok: false, reason: 'स्क्रीनशॉट का आकार सही नहीं है (1.5 KB से 5 MB के बीच होना चाहिए)।' };
+    }
+    const fp = computeFileFingerprint(file);
+    const usedProofs = loadRegistry(USED_PROOF_KEY);
+    if (usedProofs.includes(fp)) {
+      return { ok: false, reason: '⚠️ यह स्क्रीनशॉट पहले से इस्तेमाल हो चुका है! Duplicate या पुराना screenshot मान्य नहीं होगा।' };
+    }
+    return { ok: true, fingerprint: fp };
+  }
+
+  async function validateUtrUnique(utrNumber, excludeOrderId = '') {
+    const cleanUtr = String(utrNumber || '').trim();
+    if (!/^\d{10,16}$/.test(cleanUtr)) {
+      return { ok: false, reason: '⚠️ कृपया 10 से 16 अंकों का सही UTR नंबर दर्ज करें।' };
+    }
+    const usedUtrs = loadRegistry(USED_UTR_KEY);
+    if (usedUtrs.includes(cleanUtr)) {
+      return { ok: false, reason: `⚠️ UTR नंबर (${cleanUtr}) पहले से इस्तेमाल हो चुका है! एक UTR दोबारा इस्तेमाल नहीं होगा।` };
+    }
+    try {
+      const { data, error } = await db.from('order_requests').select('id, notes, status').order('created_at', { ascending: false }).limit(200);
+      if (!error && Array.isArray(data)) {
+        const duplicateRow = data.find(row => {
+          if (excludeOrderId && String(row.id) === String(excludeOrderId)) return false;
+          const notesStr = String(row.notes || '');
+          const m = notesStr.match(/UTR[:\s=-]*([A-Za-z0-9]{6,24})/i);
+          return m && m[1] === cleanUtr;
+        });
+        if (duplicateRow) {
+          return { ok: false, reason: `⚠️ यह UTR नंबर (${cleanUtr}) पहले से ऑर्डर #${duplicateRow.id} में दर्ज है! Duplicate UTR मान्य नहीं होगा।` };
+        }
+      }
+    } catch (_) {}
+    return { ok: true };
+  }
+
+  // Hook into orderForm submission before insert runs
+  const orderFormEl = document.getElementById('orderForm');
+  const proofInputEl = document.getElementById('paymentProofFile');
+  const utrInputEl = document.getElementById('paymentUtrNumber');
+
+  if (proofInputEl) {
+    proofInputEl.addEventListener('change', function() {
+      const f = this.files && this.files[0];
+      if (!f) return;
+      const check = isValidScreenshotFile(f);
+      if (!check.ok) {
+        alert(check.reason);
+        this.value = '';
+        const preview = document.getElementById('paymentProofPreview');
+        if (preview) preview.textContent = check.reason;
+        const submitBtn = document.getElementById('orderButton');
+        if (submitBtn) submitBtn.style.display = 'none';
+      }
+    });
+  }
+
+  if (orderFormEl) {
+    orderFormEl.addEventListener('submit', async function(e) {
+      const utrVal = utrInputEl ? utrInputEl.value.trim() : '';
+      const fileVal = proofInputEl && proofInputEl.files ? proofInputEl.files[0] : null;
+
+      const proofCheck = isValidScreenshotFile(fileVal);
+      if (!proofCheck.ok) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        alert(proofCheck.reason);
+        const btn = document.getElementById('orderButton');
+        if (btn) btn.disabled = false;
+        return;
+      }
+
+      const utrCheck = await validateUtrUnique(utrVal);
+      if (!utrCheck.ok) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        alert(utrCheck.reason + '\n\nचेतावनी: भुगतान / UTR सही नहीं होने पर ऑर्डर कन्फर्म नहीं किया जाएगा।');
+        const btn = document.getElementById('orderButton');
+        if (btn) btn.disabled = false;
+        return;
+      }
+
+      // Record used UTR and screenshot fingerprint locally on successful submission
+      window.addEventListener('nursery-order-created', function onCreated() {
+        window.removeEventListener('nursery-order-created', onCreated);
+        const uList = loadRegistry(USED_UTR_KEY);
+        if (!uList.includes(utrVal)) { uList.push(utrVal); saveRegistry(USED_UTR_KEY, uList); }
+        const pList = loadRegistry(USED_PROOF_KEY);
+        if (!pList.includes(proofCheck.fingerprint)) { pList.push(proofCheck.fingerprint); saveRegistry(USED_PROOF_KEY, pList); }
+      });
+    }, true);
+  }
+
+  // Add "Apne Mobile Number se Sahi UTR Dobara Bhejein" box inside live tracker
+  const trackerCard = document.getElementById('liveCustomerOrderTracker');
+  if (trackerCard) {
+    const reuploadBox = document.createElement('div');
+    reuploadBox.id = 'customerUtrReuploadBox';
+    reuploadBox.style.cssText = 'margin-top:12px;padding:12px;border-radius:14px;background:rgba(255,255,255,.12);border:1px dashed #fde047';
+    reuploadBox.innerHTML = `
+      <div style="font-size:13px;font-weight:900;color:#fef08a;margin-bottom:6px">
+        🔁 भुगतान / UTR में कोई समस्या है? अपने मोबाइल नंबर से सही UTR दोबारा भेजें
+      </div>
+      <div style="font-size:11.5px;color:#d1fae5;margin-bottom:8px">
+        चेतावनी: जब तक UTR और स्क्रीनशॉट से मिलान सही नहीं होगा, ऑर्डर कन्फर्म नहीं होगा। fraud होने पर ऑर्डर कन्फर्म नहीं किया जाएगा।
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <input id="reuploadMobileInput" type="tel" placeholder="10 अंकों का मोबाइल नंबर" style="margin:0;padding:8px 10px;font-size:13px;color:#14341f">
+        <input id="reuploadNewUtrInput" type="text" placeholder="नया सही UTR नंबर" style="margin:0;padding:8px 10px;font-size:13px;color:#14341f">
+      </div>
+      <button type="button" id="submitReuploadUtrBtn" style="width:100%;margin-top:8px;padding:9px 12px;background:#fef08a;color:#14532d;font-weight:900;border-radius:10px;font-size:13px">
+        📤 मोबाइल नंबर से नया UTR भेजें
+      </button>
+      <div id="reuploadUtrStatus" style="margin-top:6px;font-size:12px;font-weight:800;color:#fff"></div>
+    `;
+    trackerCard.appendChild(reuploadBox);
+
+    const savedPhone = localStorage.getItem('nursery_last_tracked_phone') || '';
+    const mobileInp = document.getElementById('reuploadMobileInput');
+    if (mobileInp && savedPhone) mobileInp.value = savedPhone;
+
+    document.getElementById('submitReuploadUtrBtn')?.addEventListener('click', async () => {
+      const mob = (document.getElementById('reuploadMobileInput')?.value || '').replace(/\D/g, '').slice(-10);
+      const newUtr = (document.getElementById('reuploadNewUtrInput')?.value || '').trim();
+      const statusEl = document.getElementById('reuploadUtrStatus');
+      const targetOrderId = localStorage.getItem('nursery_last_tracked_order_id') || '';
+
+      if (!/^\d{10}$/.test(mob)) {
+        if (statusEl) statusEl.textContent = '⚠️ कृपया सही 10 अंकों का मोबाइल नंबर डालें।';
+        return;
+      }
+      const check = await validateUtrUnique(newUtr, targetOrderId);
+      if (!check.ok) {
+        if (statusEl) statusEl.textContent = check.reason;
+        return;
+      }
+
+      if (statusEl) statusEl.textContent = 'नया UTR भेजा जा रहा है…';
+      try {
+        const { data: rows, error } = await db.from('order_requests')
+          .select('*')
+          .ilike('customer_phone', `%${mob}%`)
+          .order('created_at', { ascending: false })
+          .limit(5);
+        if (error) throw error;
+        const targetRow = (targetOrderId && rows?.find(r => String(r.id) === String(targetOrderId))) || (rows && rows[0]);
+        if (!targetRow) {
+          if (statusEl) statusEl.textContent = '⚠️ इस मोबाइल नंबर से कोई ऑर्डर नहीं मिला।';
+          return;
+        }
+        const oldNotes = String(targetRow.notes || '').replace(/UTR[:\s=-]*[A-Za-z0-9]{4,24}/gi, `UTR:${newUtr}`);
+        const finalNotes = oldNotes.includes(`UTR:${newUtr}`) ? oldNotes : `${oldNotes} | UTR:${newUtr} | REUPLOAD_PHONE:${mob}`;
+        const { error: updErr } = await db.from('order_requests')
+          .update({ notes: finalNotes, status: 'pending' })
+          .eq('id', targetRow.id);
+        if (updErr) throw updErr;
+
+        const uList = loadRegistry(USED_UTR_KEY);
+        if (!uList.includes(newUtr)) { uList.push(newUtr); saveRegistry(USED_UTR_KEY, uList); }
+
+        if (statusEl) {
+          statusEl.textContent = `✅ ऑर्डर #${targetRow.id} के लिए नया UTR (${newUtr}) भेज दिया गया है! स्क्रीनशॉट से मिलान होने के बाद ही ऑर्डर कन्फर्म होगा।`;
+        }
+        if (window.startCustomerLiveTracker) window.startCustomerLiveTracker(targetRow.id, true);
+      } catch (err) {
+        if (statusEl) statusEl.textContent = '❌ त्रुटि: ' + (err.message || 'UTR अपडेट नहीं हो सका।');
+      }
+    });
+  }
+})();
+</script>
+
+
+<style id="v48-pc-mobile-menu-and-timer-fix">
+/* PC (desktop) menu stays neatly anchored under toggle button; mobile stays clean */
+@media (min-width:701px){
+  #mainNavigation.menu-open{
+    position:absolute !important;
+    top:calc(100% + 6px) !important;
+    left:18px !important;
+    right:auto !important;
+    width:260px !important;
+    max-width:260px !important;
+    z-index:10050 !important;
+  }
+}
+@media (max-width:700px){
+  #mainNavigation.menu-open{
+    position:fixed !important;
+    top:66px !important;
+    left:10px !important;
+    right:10px !important;
+    width:auto !important;
+    max-width:none !important;
+    z-index:10050 !important;
+  }
+}
+button, .btn, a.btn {
+  touch-action: manipulation;
+  cursor: pointer;
+}
+</style>
+
+<script id="v48-stage-timers-and-grace-10min">
+(function(){
+  // Ensure menu toggle works reliably on both PC and Mobile without shifting cards
+  const toggleBtn = document.getElementById('menuToggleButton');
+  const navMenu = document.getElementById('mainNavigation');
+  if (toggleBtn && navMenu) {
+    toggleBtn.addEventListener('click', function(ev) {
+      ev.stopPropagation();
+      const isOpen = navMenu.classList.toggle('menu-open');
+      toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+    document.addEventListener('click', function(ev) {
+      if (!navMenu.contains(ev.target) && !toggleBtn.contains(ev.target)) {
+        navMenu.classList.remove('menu-open');
+        toggleBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
+  // Expose helper so if a customer order has custom ACCEPT_MIN / PACK_MIN / DEL_MIN in notes,
+  // and once countdown hits 00:00 while not delivered, it rolls into a 10:00 minute grace timer.
+  window.computeStageCountdownSeconds = function(order) {
+    if (!order) return { seconds: 0, label: '⏳ गणना जारी', sub: '' };
+    const notes = String(order.notes || '');
+    const acceptMinMatch = notes.match(/ACCEPT_MIN:(\d+)/i);
+    const packMinMatch = notes.match(/PACK_MIN:(\d+)/i);
+    const delMinMatch = notes.match(/DEL_MIN:(\d+)/i);
+    const distMatch = notes.match(/DISTANCE:([0-9.]+)km/i);
+
+    const distKm = distMatch && Number(distMatch[1]) > 0 ? Number(distMatch[1]) : 2.0;
+    const acceptMin = acceptMinMatch ? Math.max(0, Number(acceptMinMatch[1])) : 0;
+    const packMin = packMinMatch ? Math.max(1, Number(packMinMatch[1])) : 7;
+    const delMin = delMinMatch ? Math.max(1, Number(delMinMatch[1])) : Math.max(1, Math.ceil(distKm * 3));
+
+    const createdMs = order.created_at ? new Date(order.created_at).getTime() : Date.now();
+    const elapsedSec = Math.max(0, Math.floor((Date.now() - createdMs) / 1000));
+
+    const s1 = acceptMin * 60;
+    const s2 = s1 + (packMin * 60);
+    const s3 = s2 + (delMin * 60);
+
+    if (elapsedSec < s1) {
+      return {
+        seconds: s1 - elapsedSec,
+        label: `👍 स्वीकृत (Accept) टाइमर (${acceptMin} मिनट)`,
+        sub: 'स्वीकृति के बाद पैकिंग और डिलीवरी टाइमर चलेगा।'
+      };
+    }
+    if (elapsedSec < s2) {
+      return {
+        seconds: s2 - elapsedSec,
+        label: `📦 पैकिंग टाइमर (${packMin} मिनट)`,
+        sub: `पैकिंग के बाद ${delMin} मिनट का डिलीवरी टाइमर शुरू होगा।`
+      };
+    }
+    if (elapsedSec < s3) {
+      return {
+        seconds: s3 - elapsedSec,
+        label: `🛵 डिलीवरी टाइमर (${delMin} मिनट)`,
+        sub: `${distKm.toFixed(1)} किमी दूरी के अनुसार डिलीवरी समय चल रहा है।`
+      };
+    }
+
+    // After 00:00, while not delivered, automatically run 10:00 minute grace cycle
+    const gracePeriodSec = 10 * 60;
+    const overSec = elapsedSec - s3;
+    const remInGrace = gracePeriodSec - (overSec % gracePeriodSec);
+    return {
+      seconds: remInGrace === 0 ? gracePeriodSec : remInGrace,
+      label: '⏰ अतिरिक्त 10 मिनट ग्रेस टाइमर (डिलीवरी बाकी)',
+      sub: 'निर्धारित समय पूरा होने के बाद भी डिलीवरी बाकी होने पर 10 मिनट का टाइमर चल रहा है।'
+    };
+  };
+})();
+</script>
+
+
+<style id="v50-pc-mobile-distinct-menu-fix">
+/* On PC (>700px): show clean horizontal navigation bar directly; hide mobile toggle button */
+@media (min-width:701px){
+  header#mainHeader #menuToggleButton {
+    display: none !important;
+  }
+  header#mainHeader nav#mainNavigation {
+    display: flex !important;
+    position: static !important;
+    width: auto !important;
+    max-width: none !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    margin-top: 12px !important;
+    padding: 8px 12px !important;
+    background: rgba(255,255,255,0.96) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.12) !important;
+    pointer-events: auto !important;
+  }
+  header#mainHeader nav#mainNavigation a,
+  header#mainHeader nav#mainNavigation button {
+    width: auto !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 8px 14px !important;
+    font-size: 13px !important;
+  }
+}
+
+/* On Mobile (<=700px): keep #menuToggleButton clean and toggle #mainNavigation cleanly */
+@media (max-width:700px){
+  header#mainHeader #menuToggleButton {
+    display: inline-flex !important;
+    z-index: 10020 !important;
+    pointer-events: auto !important;
+  }
+  header#mainHeader nav#mainNavigation:not(.menu-open) {
+    display: none !important;
+    pointer-events: none !important;
+  }
+  header#mainHeader nav#mainNavigation.menu-open {
+    display: flex !important;
+    position: fixed !important;
+    top: 66px !important;
+    left: 10px !important;
+    right: 10px !important;
+    width: auto !important;
+    max-width: none !important;
+    z-index: 10050 !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+    padding: 10px !important;
+    background: #ffffff !important;
+    border-radius: 12px !important;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.22) !important;
+    pointer-events: auto !important;
+  }
+}
+</style>
+
+<script id="v50-reliable-menu-and-buttons">
+(function(){
+  const toggleBtn = document.getElementById('menuToggleButton');
+  const navMenu = document.getElementById('mainNavigation');
+
+  if (toggleBtn && navMenu) {
+    toggleBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const open = navMenu.classList.toggle('menu-open');
+      toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
+
+  // Reliable handlers for info sections & tracking & admin login
+  document.querySelectorAll('nav#mainNavigation [data-info-target]').forEach(link => {
+    link.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const targetId = this.getAttribute('data-info-target');
+      document.querySelectorAll('#about, #plantCare, #plantTypes').forEach(sec => sec.classList.remove('nav-page-open'));
+      const secEl = document.getElementById(targetId);
+      if (secEl) {
+        secEl.classList.add('nav-page-open');
+        secEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      if (navMenu) navMenu.classList.remove('menu-open');
+    });
+  });
+
+  const trackNav = document.getElementById('customerTrackingNav');
+  if (trackNav) {
+    trackNav.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const trackModal = document.getElementById('customerTracking');
+      if (trackModal) trackModal.classList.add('tracking-modal-open');
+      const savedId = localStorage.getItem('nursery_last_tracked_order_id');
+      if (savedId && typeof window.startCustomerLiveTracker === 'function') {
+        window.startCustomerLiveTracker(savedId, false);
+      }
+      if (navMenu) navMenu.classList.remove('menu-open');
+    });
+  }
+
+  const adminNav = document.getElementById('adminPanelNav');
+  if (adminNav) {
+    adminNav.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (navMenu) navMenu.classList.remove('menu-open');
+      const ownerEl = document.getElementById('owner');
+      if (ownerEl) ownerEl.classList.add('login-visible');
+    });
+  }
+})();
+</script>
+
+
+<style id="v52-mobile-dropdown-solid-and-page-sync">
+@media (max-width:700px){
+  header#mainHeader nav#mainNavigation.menu-open {
+    display: flex !important;
+    position: fixed !important;
+    top: 64px !important;
+    left: 12px !important;
+    right: 12px !important;
+    width: auto !important;
+    max-width: none !important;
+    z-index: 40000 !important;
+    background: #ffffff !important;
+    border: 2px solid #15803d !important;
+    border-radius: 14px !important;
+    padding: 10px !important;
+    box-shadow: 0 18px 42px rgba(0,0,0,0.35) !important;
+    opacity: 1 !important;
+  }
+  header#mainHeader nav#mainNavigation.menu-open a,
+  header#mainHeader nav#mainNavigation.menu-open button {
+    background: #f0fdf4 !important;
+    color: #14532d !important;
+    opacity: 1 !important;
+    border-radius: 10px !important;
+    margin-bottom: 2px !important;
+  }
+}
+</style>
+
+<script id="v52-page-visibility-sync">
+(function(){
+  const origApply = window.applyRemoteCmsRules;
+  window.applyRemoteCmsRules = function() {
+    if (typeof origApply === 'function') origApply();
+    const c = (typeof remoteCmsConfig === 'object' && remoteCmsConfig) ? remoteCmsConfig : {};
+
+    const showHome = c.cmsxShowHome !== false;
+    const showAbout = c.cmsxShowAbout !== false;
+    const showCare = c.cmsxShowCare !== false;
+    const showTypes = c.cmsxShowTypes !== false;
+    const showContact = c.cmsxShowContact !== false;
+
+    // 1. Homepage Title, Subtitle & Theme Color
+    if (c.cmsxHomeTitle && String(c.cmsxHomeTitle).trim()) {
+      const t = String(c.cmsxHomeTitle).trim();
+      const h1 = document.getElementById('headerNurseryName');
+      const pt = document.getElementById('pageTitle');
+      const fn = document.getElementById('footerNurseryName');
+      if (h1) h1.textContent = t;
+      if (pt) pt.textContent = t;
+      if (fn) fn.textContent = '🌱 ' + t;
+    }
+    if (c.cmsxHomeSubtitle && String(c.cmsxHomeSubtitle).trim()) {
+      const st = document.getElementById('headerNurseryTagline');
+      if (st) st.textContent = String(c.cmsxHomeSubtitle).trim();
+    }
+    if (c.cmsxThemeColor && /^#[0-9a-fA-F]{3,8}$/.test(String(c.cmsxThemeColor).trim())) {
+      const hex = String(c.cmsxThemeColor).trim();
+      document.documentElement.style.setProperty('--green', hex);
+      document.documentElement.style.setProperty('--deep', hex);
+      const hdr = document.getElementById('mainHeader');
+      if (hdr) hdr.style.background = hex;
+    }
+
+    // 2. Show/Hide Homepage Categories
+    const tabsWrap = document.getElementById('storeViewTabs');
+    const searchBox = document.getElementById('storeProductSearch')?.parentElement;
+    if (!showHome) {
+      if (tabsWrap) tabsWrap.style.setProperty('display', 'none', 'important');
+      if (searchBox) searchBox.style.setProperty('display', 'none', 'important');
+      ['viewPlantCategory', 'viewVegCategory', 'viewGroceryCategory'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.setProperty('display', 'none', 'important');
+      });
+    } else {
+      if (searchBox) searchBox.style.display = 'flex';
+      const showPlants = c.cmsxPlantsVisible !== false;
+      const showVeg = c.cmsxVegVisible !== false;
+      const showGrocery = c.cmsxGroceryVisible !== false;
+      if (tabsWrap) tabsWrap.style.display = (showPlants || showVeg || showGrocery) ? 'grid' : 'none';
+      const pSec = document.getElementById('viewPlantCategory');
+      const vSec = document.getElementById('viewVegCategory');
+      const gSec = document.getElementById('viewGroceryCategory');
+      if (pSec) pSec.style.display = showPlants ? 'block' : 'none';
+      if (vSec) vSec.style.display = showVeg ? 'block' : 'none';
+      if (gSec) gSec.style.display = showGrocery ? 'block' : 'none';
+    }
+
+    // 3. Show/Hide About, Care, Types, Contact in Navigation & Page
+    const aboutNav = document.querySelector('nav#mainNavigation [data-info-target="about"]');
+    const careNav = document.querySelector('nav#mainNavigation [data-info-target="plantCare"]');
+    const typesNav = document.querySelector('nav#mainNavigation [data-info-target="plantTypes"]');
+    const contactNav = document.querySelector('nav#mainNavigation a[href="#contact"]');
+    const contactSec = document.getElementById('contact');
+
+    if (aboutNav) aboutNav.style.setProperty('display', showAbout ? '' : 'none', 'important');
+    if (careNav) careNav.style.setProperty('display', showCare ? '' : 'none', 'important');
+    if (typesNav) typesNav.style.setProperty('display', showTypes ? '' : 'none', 'important');
+    if (contactNav) contactNav.style.setProperty('display', showContact ? '' : 'none', 'important');
+    if (contactSec) contactSec.style.setProperty('display', showContact ? 'block' : 'none', 'important');
+
+    if (!showAbout) document.getElementById('about')?.classList.remove('nav-page-open');
+    if (!showCare) document.getElementById('plantCare')?.classList.remove('nav-page-open');
+    if (!showTypes) document.getElementById('plantTypes')?.classList.remove('nav-page-open');
+  };
+})();
+</script>
+
+
+<!-- ==================== v53: Admin App 100% Live Sync & Blinkit-Style Upgrade ==================== -->
+<style id="v53-blinkit-sync-style">
+.v53-sort-bar{display:flex;gap:6px;overflow-x:auto;padding:6px 2px 10px;scrollbar-width:none}
+.v53-sort-bar::-webkit-scrollbar{display:none}
+.v53-sort-chip{flex:0 0 auto;padding:6px 12px;border-radius:20px;border:1px solid #a7f3d0;background:#fff;color:#064e3b;font-size:12px;font-weight:800;cursor:pointer}
+.v53-sort-chip.active{background:#065f46;color:#fff;border-color:#065f46}
+.v53-offer-badge{position:absolute;top:6px;left:6px;z-index:5;background:#dc2626;color:#fff;border:1px solid #facc15;border-radius:999px;padding:2px 7px;font-size:10px;font-weight:900;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.v53-new-badge{position:absolute;top:6px;right:6px;z-index:5;background:#0284c7;color:#fff;border-radius:999px;padding:2px 6px;font-size:9.5px;font-weight:900}
+.v53-limited-tag{display:inline-block;background:#fef3c7;color:#b45309;border:1px solid #fcd34d;border-radius:6px;padding:1px 6px;font-size:10px;font-weight:800;margin-bottom:4px}
+.v53-price-wrap{display:flex;flex-direction:column;align-items:center;gap:2px;margin:4px 0 6px}
+.v53-price-pill{display:inline-block;background:#d1fae5;color:#022c22;border:1.5px solid #065f46;border-radius:999px;padding:3px 11px;font-size:15px;font-weight:900}
+.v53-mrp-strike{font-size:11px;color:#64748b;text-decoration:line-through;font-weight:700;margin-left:4px}
+.v53-save-txt{font-size:10.5px;color:#15803d;font-weight:900}
+.v53-rating-mini{font-size:10.5px;color:#b45309;font-weight:800;margin-bottom:3px}
+.v53-strip-card{background:#fff;border:1px solid #d1fae5;border-radius:16px;padding:12px;margin-bottom:14px;box-shadow:0 6px 20px rgba(10,50,25,.05)}
+.v53-strip-row{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.v53-strip-row::-webkit-scrollbar{display:none}
+.v53-strip-item{flex:0 0 140px;border:1px solid #e2eee0;border-radius:12px;padding:8px;text-align:center;background:#fbfef9;cursor:pointer;position:relative}
+.v53-strip-item img{width:100%;height:82px;object-fit:contain;border-radius:8px;background:#f7faf7}
+#v53ProductModal{display:none;position:fixed;inset:0;z-index:45000;background:rgba(4,24,14,.76);padding:12px;align-items:center;justify-content:center;overflow-y:auto}
+#v53ProductModal.open{display:flex}
+.v53-modal-box{width:min(100%,540px);max-height:calc(100dvh - 24px);overflow-y:auto;background:#fff;border-radius:20px;padding:16px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.v53-gallery-main{width:100%;height:220px;object-fit:contain;border-radius:14px;background:#f8fafc;border:1px solid #e2e8f0}
+.v53-gallery-thumbs{display:flex;gap:6px;margin-top:8px;overflow-x:auto}
+.v53-gallery-thumbs img{width:54px;height:54px;object-fit:cover;border-radius:8px;border:2px solid #cbd5e1;cursor:pointer}
+.v53-gallery-thumbs img.active{border-color:#065f46}
+.v53-variant-row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.v53-variant-btn{padding:6px 10px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;color:#14341f;font-size:12px;font-weight:800;cursor:pointer}
+.v53-variant-btn.active{border-color:#065f46;background:#d1fae5;color:#022c22}
+.v53-review-item{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:12.5px}
+</style>
+
+<div id="v53ProductModal" role="dialog" aria-modal="true">
+  <div class="v53-modal-box">
+    <button type="button" id="v53CloseModalBtn" style="float:right;background:#fee2e2;color:#991b1b;padding:5px 10px;font-size:13px">✕ बंद करें</button>
+    <div id="v53ModalContent"></div>
+  </div>
+</div>
+
+<script id="v53-blinkit-sync-script">
+(function(){
+  if (!window.db) return;
+
+  let v53ActiveSort = 'all';
+
+  // 1. सर्च बार के ठीक नीचे सॉर्ट/फ़िल्टर बार और लोकप्रिय/ऑफ़र सेक्शन जोड़ें
+  const searchInput = document.getElementById('storeProductSearch');
+  const searchCard = searchInput ? searchInput.closest('.card') : null;
+  if (searchCard) {
+    const sortBar = document.createElement('div');
+    sortBar.className = 'v53-sort-bar';
+    sortBar.id = 'v53SortBar';
+    sortBar.innerHTML = `
+      <button type="button" class="v53-sort-chip active" data-sort="all">सभी</button>
+      <button type="button" class="v53-sort-chip" data-sort="popular">⭐ लोकप्रिय</button>
+      <button type="button" class="v53-sort-chip" data-sort="discount">🔥 ज़्यादा छूट</button>
+      <button type="button" class="v53-sort-chip" data-sort="price_asc">₹ कम से ज़्यादा</button>
+      <button type="button" class="v53-sort-chip" data-sort="price_desc">₹ ज़्यादा से कम</button>
+    `;
+    searchCard.appendChild(sortBar);
+
+    const stripsHost = document.createElement('div');
+    stripsHost.id = 'v53HighlightStrips';
+    searchCard.insertAdjacentElement('afterend', stripsHost);
+
+    sortBar.querySelectorAll('.v53-sort-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sortBar.querySelectorAll('.v53-sort-chip').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        v53ActiveSort = btn.dataset.sort || 'all';
+        enhanceAllProductCards();
+      });
+    });
+  }
+
+  function parseJsonArray(val) {
+    if (Array.isArray(val)) return val;
+    if (typeof val === 'string' && val.trim().startsWith('[')) {
+      try { const p = JSON.parse(val); return Array.isArray(p) ? p : []; } catch (_) {}
+    }
+    return [];
+  }
+
+  function getProductDiscountInfo(p) {
+    const sell = Number(p.selling_price || p.price || 0);
+    const mrp = Math.max(Number(p.mrp || p.mrp_price || 0), sell);
+    const hasOffer = mrp > sell && sell > 0;
+    const pct = hasOffer ? Math.max(1, Math.round(((mrp - sell) / mrp) * 100)) : 0;
+    const saved = hasOffer ? Math.round(mrp - sell) : 0;
+    return { sell, mrp, hasOffer, pct, saved };
+  }
+
+  // 2. लोकप्रिय व ख़ास ऑफ़र सेक्शन
+  function renderHighlightStrips() {
+    const host = document.getElementById('v53HighlightStrips');
+    if (!host || !Array.isArray(window.plants)) return;
+    const popular = window.plants.filter(p => p.is_popular && p.is_active !== false);
+    const offers = window.plants.filter(p => (p.is_offer_section || getProductDiscountInfo(p).hasOffer) && p.is_active !== false);
+
+    let html = '';
+    const buildStrip = (title, items) => {
+      if (!items.length) return '';
+      return `
+        <div class="v53-strip-card">
+          <div style="font-weight:900;font-size:14px;color:#064e3b;margin-bottom:8px">${title}</div>
+          <div class="v53-strip-row">
+            ${items.slice(0, 12).map(p => {
+              const d = getProductDiscountInfo(p);
+              return `
+                <div class="v53-strip-item" onclick="window.openV53ProductModal('${String(p.id).replace(/'/g, '')}')">
+                  ${d.hasOffer ? `<span class="v53-offer-badge">🔥 ${d.pct}% OFF</span>` : ''}
+                  ${p.image_url ? `<img src="${safe(p.image_url)}" alt="${safe(p.name)}" loading="lazy">` : `<div style="height:82px;display:flex;align-items:center;justify-content:center;font-size:28px">🌱</div>`}
+                  <div style="font-size:12px;font-weight:800;margin:5px 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${safe(p.name)}</div>
+                  <div><span class="v53-price-pill" style="font-size:12px;padding:2px 8px">₹${Math.round(d.sell)}</span>${d.hasOffer ? `<span class="v53-mrp-strike">₹${Math.round(d.mrp)}</span>` : ''}</div>
+                </div>`;
+            }).join('')}
+          </div>
+        </div>`;
+    };
+    html += buildStrip('⭐ लोकप्रिय प्रोडक्ट्स', popular);
+    html += buildStrip('🔥 ख़ास ऑफ़र व छूट', offers);
+    host.innerHTML = html;
+  }
+
+  // 3. हर प्रोडक्ट कार्ड पर ऑफ़र बैज, बोल्ड राउंड प्राइस, टैग्स और हिंदी+इंग्लिश सर्च
+  function enhanceAllProductCards() {
+    if (!Array.isArray(window.plants)) return;
+    renderHighlightStrips();
+
+    const byName = new Map(window.plants.map(p => [String(p.name || '').trim(), p]));
+    const lists = ['plantOnlyList', 'vegOnlyList', 'groceryOnlyList'];
+
+    lists.forEach(listId => {
+      const container = document.getElementById(listId);
+      if (!container) return;
+      const cards = Array.from(container.querySelectorAll('.plant'));
+
+      cards.forEach(card => {
+        const titleEl = card.querySelector('h3');
+        if (!titleEl) return;
+        const p = byName.get(titleEl.textContent.trim());
+        if (!p) return;
+
+        card.dataset.productId = String(p.id);
+        card.dataset.searchText = `${p.name || ''} ${p.name_en || ''} ${p.brand || ''} ${p.category || ''}`.toLowerCase();
+
+        const d = getProductDiscountInfo(p);
+        card.dataset.price = String(d.sell);
+        card.dataset.discount = String(d.pct);
+        card.dataset.popular = p.is_popular ? '1' : '0';
+
+        card.querySelectorAll('.v53-offer-badge, .v53-new-badge, .v53-meta-box').forEach(el => el.remove());
+
+        if (d.hasOffer && !card.classList.contains('sold-out')) {
+          const b = document.createElement('span');
+          b.className = 'v53-offer-badge';
+          b.textContent = `🔥 ${d.pct}% OFF`;
+          card.appendChild(b);
+        }
+        if (p.is_new && !card.classList.contains('sold-out')) {
+          const nb = document.createElement('span');
+          nb.className = 'v53-new-badge';
+          nb.textContent = 'NEW';
+          card.appendChild(nb);
+        }
+
+        const oldPrice = card.querySelector('.price-tag');
+        if (oldPrice) {
+          const wrap = document.createElement('div');
+          wrap.className = 'v53-price-wrap v53-meta-box';
+          const unitTxt = p.unit ? safe(p.unit) : '';
+          wrap.innerHTML = `
+            ${p.brand ? `<div style="font-size:10px;color:#475569;font-weight:700">${safe(p.brand)}</div>` : ''}
+            ${(p.is_limited_stock || (Number(p.stock_quantity) > 0 && Number(p.stock_quantity) <= 3)) ? `<span class="v53-limited-tag">⏳ Limited Stock</span>` : ''}
+            ${Number(p.rating_avg) > 0 ? `<div class="v53-rating-mini">★ ${Number(p.rating_avg).toFixed(1)} (${p.rating_count || 1})</div>` : ''}
+            <div>
+              <span class="v53-price-pill">₹${Number(d.sell).toFixed(0)}</span>${d.hasOffer ? `<span class="v53-mrp-strike">₹${Number(d.mrp).toFixed(0)}</span>` : ''}
+            </div>
+            ${d.saved >= 1 ? `<div class="v53-save-txt">बचत ₹${d.saved}</div>` : ''}
+            ${unitTxt ? `<div style="font-size:10px;color:#4b6354;font-weight:700">${unitTxt}</div>` : ''}
+          `;
+          oldPrice.style.display = 'none';
+          oldPrice.insertAdjacentElement('afterend', wrap);
+        }
+
+        const imgEl = card.querySelector('img');
+        if (imgEl && !imgEl.dataset.v53Bound) {
+          imgEl.style.cursor = 'pointer';
+          imgEl.dataset.v53Bound = '1';
+          imgEl.addEventListener('click', () => window.openV53ProductModal(p.id));
+        }
+        if (!titleEl.dataset.v53Bound) {
+          titleEl.style.cursor = 'pointer';
+          titleEl.dataset.v53Bound = '1';
+          titleEl.addEventListener('click', () => window.openV53ProductModal(p.id));
+        }
+      });
+
+      const q = (searchInput?.value || '').trim().toLowerCase();
+      cards.sort((a, b) => {
+        if (v53ActiveSort === 'price_asc') return Number(a.dataset.price) - Number(b.dataset.price);
+        if (v53ActiveSort === 'price_desc') return Number(b.dataset.price) - Number(a.dataset.price);
+        if (v53ActiveSort === 'discount') return Number(b.dataset.discount) - Number(a.dataset.discount);
+        if (v53ActiveSort === 'popular') return Number(b.dataset.popular) - Number(a.dataset.popular);
+        return 0;
+      }).forEach(c => {
+        const matchSearch = !q || (c.dataset.searchText || c.textContent.toLowerCase()).includes(q);
+        const matchPopular = v53ActiveSort !== 'popular' || c.dataset.popular === '1';
+        const matchDiscount = v53ActiveSort !== 'discount' || Number(c.dataset.discount) > 0;
+        c.style.display = (matchSearch && matchPopular && matchDiscount) ? '' : 'none';
+        container.appendChild(c);
+      });
+    });
+  }
+
+  searchInput?.addEventListener('input', enhanceAllProductCards);
+
+  // 4. Blinkit/Zepto जैसा प्रोडक्ट डिटेल मॉडल (HD गैलरी, पैक वेरिएंट, रिव्यू, Related Products)
+  const modal = document.getElementById('v53ProductModal');
+  const modalContent = document.getElementById('v53ModalContent');
+  document.getElementById('v53CloseModalBtn')?.addEventListener('click', () => modal.classList.remove('open'));
+  modal?.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+
+  window.openV53ProductModal = async function(productId) {
+    const p = (window.plants || []).find(x => String(x.id) === String(productId));
+    if (!p || !modalContent) return;
+
+    const gallery = [p.image_url, ...parseJsonArray(p.gallery_urls)].filter(Boolean);
+    const variants = parseJsonArray(p.variants_json);
+    let selectedVar = variants.length ? variants[0] : null;
+
+    const renderModalBody = () => {
+      const sell = selectedVar ? Number(selectedVar.price || p.selling_price) : Number(p.selling_price || 0);
+      const mrp = selectedVar ? Math.max(Number(selectedVar.mrp || sell), sell) : Math.max(Number(p.mrp || sell), sell);
+      const hasOffer = mrp > sell && sell > 0;
+      const pct = hasOffer ? Math.max(1, Math.round(((mrp - sell) / mrp) * 100)) : 0;
+
+      const related = (window.plants || [])
+        .filter(x => String(x.id) !== String(p.id) && x.category === p.category && x.is_active !== false)
+        .slice(0, 6);
+
+      modalContent.innerHTML = `
+        <div style="margin-top:8px">
+          <img id="v53MainImg" class="v53-gallery-main" src="${safe(gallery[0] || '')}" alt="${safe(p.name)}">
+          ${gallery.length > 1 ? `<div class="v53-gallery-thumbs">${gallery.map((u, i) => `<img src="${safe(u)}" class="${i===0?'active':''}" onclick="document.getElementById('v53MainImg').src='${safe(u)}';this.parentElement.querySelectorAll('img').forEach(x=>x.classList.remove('active'));this.classList.add('active')">`).join('')}</div>` : ''}
+        </div>
+        <div style="margin-top:10px">
+          ${p.brand ? `<span style="background:#ecfdf5;color:#065f46;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:800">${safe(p.brand)}</span>` : ''}
+          <h3 style="margin:6px 0 2px;font-size:19px">${safe(p.name)} ${p.name_en ? `<small style="color:#64748b;font-weight:600">(${safe(p.name_en)})</small>` : ''}</h3>
+          <div style="display:flex;align-items:center;gap:8px;margin:6px 0">
+            <span class="v53-price-pill" style="font-size:18px">₹${sell.toFixed(0)}</span>
+            ${hasOffer ? `<span class="v53-mrp-strike" style="font-size:14px">₹${mrp.toFixed(0)}</span><span style="background:#dc2626;color:#fff;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:900">🔥 ${pct}% OFF</span>` : ''}
+          </div>
+          ${variants.length ? `
+            <div style="font-size:12px;font-weight:800;margin-top:8px">⚖️ पैक / वजन चुनें:</div>
+            <div class="v53-variant-row" id="v53VariantBtns">
+              ${variants.map((v, idx) => `<button type="button" class="v53-variant-btn ${selectedVar===v?'active':''}" data-vidx="${idx}">${safe(v.label || '')} • ₹${Number(v.price || sell)}</button>`).join('')}
+            </div>` : ''}
+          <button type="button" id="v53ModalAddCartBtn" style="width:100%;margin:10px 0;padding:12px;font-size:15px;font-weight:900">🛒 कार्ट में जोड़ें (₹${sell.toFixed(0)})</button>
+          ${p.description ? `<div class="status" style="font-size:13px"><strong>📝 विवरण:</strong><br>${safe(p.description)}</div>` : ''}
+          <div style="margin-top:12px">
+            <strong style="font-size:14px">⭐ ग्राहक रिव्यू</strong>
+            <div id="v53ReviewsList" style="margin-top:6px;font-size:12.5px;color:#475569">रिव्यू लोड हो रहे हैं…</div>
+            <form id="v53ReviewForm" style="margin-top:8px;background:#f0fdf4;padding:10px;border-radius:12px">
+              <div style="font-size:12px;font-weight:800;margin-bottom:4px">✍️ अपना रिव्यू लिखें</div>
+              <div style="display:grid;grid-template-columns:1fr 90px;gap:6px">
+                <input id="v53RevName" type="text" placeholder="आपका नाम" style="margin:0;padding:7px;font-size:13px" required>
+                <select id="v53RevRating" style="margin:0;padding:7px;font-size:13px"><option value="5">5 ★</option><option value="4">4 ★</option><option value="3">3 ★</option><option value="2">2 ★</option><option value="1">1 ★</option></select>
+              </div>
+              <input id="v53RevComment" type="text" placeholder="प्रोडक्ट कैसा लगा?" style="margin:6px 0;padding:7px;font-size:13px" required>
+              <button type="submit" style="width:100%;padding:8px;font-size:13px">रिव्यू सेव करें</button>
+            </form>
+          </div>
+          ${related.length ? `
+            <div style="margin-top:14px">
+              <strong style="font-size:14px">🛍️ संबंधित प्रोडक्ट्स (Related)</strong>
+              <div class="v53-strip-row" style="margin-top:6px">
+                ${related.map(r => `<div class="v53-strip-item" onclick="window.openV53ProductModal('${String(r.id).replace(/'/g,'')}')">${r.image_url?`<img src="${safe(r.image_url)}">`:'🌱'}<div style="font-size:11px;font-weight:800;margin-top:4px">${safe(r.name)}</div><div style="font-size:12px;font-weight:900;color:#065f46">₹${Number(r.selling_price||0).toFixed(0)}</div></div>`).join('')}
+              </div>
+            </div>` : ''}
+        </div>
+      `;
+
+      modalContent.querySelectorAll('[data-vidx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedVar = variants[Number(btn.dataset.vidx)];
+          renderModalBody();
+        });
+      });
+
+      document.getElementById('v53ModalAddCartBtn')?.addEventListener('click', () => {
+        const labelSuffix = selectedVar?.label ? ` (${selectedVar.label})` : '';
+        window.shoppingCart.push({
+          id: p.id, name: p.name + labelSuffix, price: sell, qty: 1,
+          veg: isVeg(p), grocery: isGrocery(p), isGram: false, image_url: p.image_url || ''
+        });
+        if (typeof window.updateCartBadge === 'function') window.updateCartBadge();
+        modal.classList.remove('open');
+      });
+
+      const loadRevs = async () => {
+        const box = document.getElementById('v53ReviewsList');
+        if (!box) return;
+        const { data } = await db.from('product_reviews').select('*').eq('product_id', String(p.id)).eq('is_visible', true).order('created_at', { ascending: false }).limit(10);
+        box.innerHTML = (data && data.length)
+          ? data.map(r => `<div class="v53-review-item"><b>${safe(r.customer_name)}</b> • <span style="color:#d97706">${'★'.repeat(r.rating || 5)}</span><div>${safe(r.comment)}</div></div>`).join('')
+          : 'अभी कोई रिव्यू नहीं है। पहले रिव्यू लिखने वाले बनें!';
+      };
+      loadRevs();
+
+      document.getElementById('v53ReviewForm')?.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const cname = document.getElementById('v53RevName').value.trim();
+        const rating = Number(document.getElementById('v53RevRating').value) || 5;
+        const comment = document.getElementById('v53RevComment').value.trim();
+        await db.from('product_reviews').insert({ product_id: String(p.id), customer_name: cname, rating, comment, is_visible: true });
+        document.getElementById('v53RevComment').value = '';
+        loadRevs();
+      });
+    };
+
+    renderModalBody();
+    modal.classList.add('open');
+  };
+
+  const origLoadPlants = window.loadPlants;
+  if (typeof origLoadPlants === 'function') {
+    window.loadPlants = async function() {
+      await origLoadPlants.apply(this, arguments);
+      enhanceAllProductCards();
+    };
+  }
+  setTimeout(enhanceAllProductCards, 1500);
+})();
+</script>
+<!-- ==================== End v53 ==================== -->
+
+</body>
+</html>
